@@ -687,7 +687,7 @@
     });
     { const hb = doc.getElementById('ushelpbtn'), hp = doc.getElementById('ushelppanel'); if (hb && hp) hb.addEventListener('click', () => { const op = hp.hidden; hp.hidden = !op; hb.setAttribute('aria-expanded', String(op)); if (op) hp.scrollIntoView({ block: 'nearest' }); }); }
     { const rb = doc.getElementById('usreset'); if (rb) rb.addEventListener('click', () => { const w = typeof window !== 'undefined' ? window : root;
-      if (!w.confirm('Reset everything? The imported files and the results on this page will be cleared.')) return; cur = last = null; picks = {}; mcost = {}; da = {}; year = null; method = 'FIFO'; fees = 'IGNORE'; fstat = ''; cat = ''; drawOpts(); if (LS) clearSettings(LS); pdfN = ''; inp.value = ''; out.innerHTML = ''; files.length = 0; fmsg.innerHTML = ''; dirtyFiles(); side.innerHTML = ''; }); }
+      if (!w.confirm('Reset everything? The imported files and the results on this page will be cleared.')) return; cur = last = null; picks = {}; mcost = {}; da = {}; year = null; method = 'FIFO'; fees = 'IGNORE'; fstat = ''; cat = ''; drawOpts(); if (vbtn.__req) vbtn.__req(); if (LS) clearSettings(LS); pdfN = ''; inp.value = ''; out.innerHTML = ''; files.length = 0; fmsg.innerHTML = ''; dirtyFiles(); side.innerHTML = ''; }); }
     const zone = doc.getElementById('usimp'); let depth = 0; // drag & drop: same path as « Choose a file »
     if (zone) { const off = () => { depth = 0; zone.classList.remove('dropover'); }, has = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
       zone.addEventListener('dragenter', e => { if (has(e)) { depth++; zone.classList.add('dropover'); } });
@@ -698,6 +698,11 @@
     inp.multiple = true; const files = [], flist = doc.createElement('ul'), vbtn = doc.createElement('button'), fmsg = doc.createElement('div');
     flist.className = 'flist'; flist.id = 'usflist'; flist.hidden = true; vbtn.type = 'button'; vbtn.className = 'btn validate'; vbtn.id = 'usvalidate'; vbtn.textContent = 'Confirm imports'; vbtn.disabled = true; fmsg.id = 'usfmsg';
     { const ib = doc.getElementById('usimp'); if (ib) { ib.appendChild(flist); ib.appendChild(vbtn); ib.appendChild(fmsg); } else { out.parentNode.insertBefore(flist, out); out.parentNode.insertBefore(vbtn, out); out.parentNode.insertBefore(fmsg, out); } }
+    /* v2.74 : filing status REQUIRED before computing (it sets the deductible capital loss, Schedule D line 21): the button stays disabled until it is chosen. */
+    { const req = doc.createElement('p'); req.className = 'warn kxreq'; req.id = 'usreq'; req.hidden = true; req.textContent = 'Required before confirming: choose your filing status in Options at the top (it sets the deductible capital loss, Schedule D line 21).';
+      vbtn.insertAdjacentElement('afterend', req); const D = Object.getOwnPropertyDescriptor((doc.defaultView || root).HTMLButtonElement.prototype, 'disabled'); let want = true;
+      const upd = () => { const miss = !fstat, sel = doc.getElementById('usfstat'); D.set.call(vbtn, want || miss); req.hidden = !(miss && files.length); if (sel) { sel.classList.toggle('kxmissing', miss); sel.setAttribute('aria-required', 'true'); } };
+      Object.defineProperty(vbtn, 'disabled', { configurable: true, get: () => D.get.call(vbtn), set: v => { want = !!v; upd(); } }); vbtn.__req = upd; upd(); }
     const drawFiles = () => { flist.innerHTML = files.map((x, i) => `<li><span>${esc(x.name)} (${x.p.txs.length} line${x.p.txs.length > 1 ? 's' : ''})</span> <button type="button" class="small ghost" data-rmi="${i}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join(''); flist.hidden = !files.length; };
     const dirtyFiles = () => { drawFiles(); vbtn.disabled = !files.length; cur = last = null; out.innerHTML = ''; if (side) side.innerHTML = ''; };
     flist.addEventListener('click', e => { const b = e.target.closest('[data-rmi]'); if (!b) return; files.splice(+b.dataset.rmi, 1); fmsg.innerHTML = ''; dirtyFiles(); });
@@ -765,11 +770,11 @@
         + `<label>Lot method <select id="usmethod">${o('FIFO', 'FIFO (first in, first out)', method)}${o('HIFO', 'HIFO (highest cost first)', method)}${o('MANUAL', 'Manual choice per sale', method)}</select></label>`
         + `<label>Form 8949 box <select id="uscat">${o('', 'Not chosen — to verify', cat)}${o('none', 'No Form 1099-DA → box I / L', cat)}${o('nobasis', '1099-DA, basis not reported → H / K', cat)}${o('basis', '1099-DA, basis reported → G / J', cat)}</select></label>`
         + `<label>Network fees on transfers <select id="usfees">${Object.keys(FEE_MODES).map(k => o(k, FEE_MODES[k], fees)).join('')}</select></label>`
-        + `<label>Filing status (Schedule D line 21) <select id="usfstat">${Object.keys(FSTAT).map(k => o(k, esc(FSTAT[k].replace(' - ', ' — ')), fstat)).join('')}</select></label>`
+        + `<label>Filing status (Schedule D line 21) <select id="usfstat">${Object.keys(FSTAT).map(k => o(k, esc(k === '' ? '— Choose (required) —' : FSTAT[k].replace(' - ', ' — ')), fstat)).join('')}</select></label>`
         + '</div><p class="hint">Specific identification (HIFO, manual) needs records at the time of sale. Fee treatment and box choice: to verify. Default values give the same results as before.</p><p class="hint">These choices and the time zone are kept in this browser only (no file data, no amounts, no manual lot picks). <a href="#" id="ussetreset">Reset saved settings</a></p></details>';
     }
     const opts = doc.createElement('div'); opts.id = 'usopts'; const imp = doc.getElementById('usimp');
-    if (imp && imp.parentNode) imp.parentNode.insertBefore(opts, imp); const tips = () => opts.querySelectorAll('select').forEach(x => { const o = x.options[x.selectedIndex]; x.title = o ? o.text : ''; }); /* v2.19 full option text as a tooltip */ const tzLab = tzSel && tzSel.closest ? tzSel.closest('label') : null; /* v2.23 the file time zone sits first, on its own full-width line, inside Options */ const drawOpts = () => { opts.innerHTML = optsHtml(); const g = opts.querySelector('.usopts .grid'); if (tzLab && g) g.insertBefore(tzLab, g.firstChild); { const tl = taxSel && taxSel.closest ? taxSel.closest('label') : null; if (tl && g) g.insertBefore(tl, tzLab && tzLab.parentNode === g ? tzLab.nextSibling : g.firstChild); } /* v2.51 tax dates zone right after the file zone */ tips(); }; drawOpts(); opts.addEventListener('change', tips);
+    if (imp && imp.parentNode) imp.parentNode.insertBefore(opts, imp); if (vbtn.__req) vbtn.__req(); const tips = () => opts.querySelectorAll('select').forEach(x => { const o = x.options[x.selectedIndex]; x.title = o ? o.text : ''; }); /* v2.19 full option text as a tooltip */ const tzLab = tzSel && tzSel.closest ? tzSel.closest('label') : null; /* v2.23 the file time zone sits first, on its own full-width line, inside Options */ const drawOpts = () => { opts.innerHTML = optsHtml(); const g = opts.querySelector('.usopts .grid'); if (tzLab && g) g.insertBefore(tzLab, g.firstChild); { const tl = taxSel && taxSel.closest ? taxSel.closest('label') : null; if (tl && g) g.insertBefore(tl, tzLab && tzLab.parentNode === g ? tzLab.nextSibling : g.firstChild); } /* v2.51 tax dates zone right after the file zone */ tips(); }; drawOpts(); opts.addEventListener('change', tips);
     // v2.18 wide screens (>= 1024px): options + import in a left column, "What to copy and where" + "To verify" in a side panel under them
     const left = doc.createElement('div'); left.id = 'usleft'; const side = doc.createElement('div'); side.id = 'usside';
     if (imp && imp.parentNode) { imp.parentNode.insertBefore(left, opts); left.appendChild(opts); left.appendChild(imp); left.appendChild(side); }
@@ -777,10 +782,10 @@
     if (MQ) { const f = () => { if (cur) render(); else side.innerHTML = ''; }; if (MQ.addEventListener) MQ.addEventListener('change', f); else if (MQ.addListener) MQ.addListener(f); }
     opts.addEventListener('change', e => { const t = e.target;
       if (t.id === 'usmethod') method = t.value; else if (t.id === 'usfees') fees = FEE_MODES[t.value] ? t.value : 'IGNORE';
-      else if (t.id === 'uscat') cat = t.value; else if (t.id === 'usfstat') fstat = FSTAT[t.value] != null ? t.value : ''; else return;
+      else if (t.id === 'uscat') cat = t.value; else if (t.id === 'usfstat') { fstat = FSTAT[t.value] != null ? t.value : ''; if (vbtn.__req) vbtn.__req(); } else return;
       keepSet(); if (cur) render(); });
     opts.addEventListener('click', e => { if (e.target.id !== 'ussetreset') return; e.preventDefault(); if (LS) clearSettings(LS);
-      method = 'FIFO'; fees = 'IGNORE'; cat = ''; fstat = ''; drawOpts(); if (cur) render(); });
+      method = 'FIFO'; fees = 'IGNORE'; cat = ''; fstat = ''; drawOpts(); if (vbtn.__req) vbtn.__req(); if (cur) render(); });
     // v2.12 guided result + single to-verify list (same amounts as the tables and exports)
     function guideHtml(res) {
       const G = guide(res, { cat, fstat, carry: clNow() }), li = [];

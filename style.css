@@ -540,3 +540,35 @@ footer .law{opacity:.85}
 header{column-gap:16px}:root:not(#kx) header h1{font-size:2.8rem}:root:not(#kx) header .sub{font-size:1.15em}
 header .kofitop .fbtn .fl{display:none}header .kofitop .fbtn .fs{display:inline}header .regions{padding-left:12px}
 main>section{padding:16px 18px}}
+
+/* v2.74 champ obligatoire non rempli (résidence fiscale AU, filing status US) : bouton de calcul désactivé tant qu'il manque */
+select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:6px 0 0;font-size:.85em}
+
+/* v2.74 tutoriel par pays : bouton « Voir le tuto » et fenêtre par étapes (clair et sombre, sans animation si mouvement réduit) */
+.tutobtn{border:1px solid transparent;background:linear-gradient(135deg,#22d3ee,#10b981);color:#04131c;font-weight:700;white-space:nowrap;margin-right:6px}
+.tutobtn:hover,.tutobtn:focus-visible{filter:brightness(1.08);box-shadow:0 0 0 3px rgba(34,211,238,.35)}
+.kxtuto{box-sizing:border-box;position:fixed;inset:0;margin:auto;height:fit-content;width:min(560px,calc(100vw - 24px));max-height:min(88vh,720px);padding:0;border:1px solid rgba(34,211,238,.45);border-radius:20px;background:var(--card);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04);overflow:hidden}
+.kxtuto::backdrop{background:rgba(3,7,18,.62);backdrop-filter:blur(3px)}
+.kxt-in{display:flex;flex-direction:column;max-height:inherit}
+.kxt-head{display:flex;align-items:center;gap:10px;padding:16px 18px;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(16,185,129,.18));border-bottom:1px solid var(--line)}
+.kxt-flag{font-size:1.6rem;line-height:1}.kxt-title{margin:0;font-size:1.12rem;flex:1}
+.kxt-x{min-width:36px;min-height:36px}
+.kxt-dots{display:flex;justify-content:center;gap:8px;padding:14px 18px 0}
+.kxt-dot{width:10px;height:10px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer;transition:transform .2s,background .2s}
+.kxt-dot.on{background:linear-gradient(135deg,#22d3ee,#10b981);transform:scale(1.35)}
+.kxt-card{padding:18px 26px 8px;text-align:center;overflow:auto}
+.kxt-ico{display:grid;place-items:center;width:76px;height:76px;margin:4px auto 10px;border-radius:50%;font-size:2.3rem;background:radial-gradient(circle at 30% 30%,rgba(34,211,238,.28),rgba(16,185,129,.12));box-shadow:0 0 0 1px rgba(34,211,238,.35),0 10px 30px rgba(34,211,238,.18)}
+.kxt-n{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.kxt-h{margin:6px 0 10px;font-size:1.3rem}
+.kxt-p{margin:0 auto;max-width:44ch;line-height:1.6;color:var(--text)}
+.kxt-tip{margin:14px auto 4px;max-width:46ch;padding:10px 12px;border-radius:12px;background:var(--card2);border-left:3px solid var(--acc2);text-align:left;font-size:.9em;color:var(--muted)}
+.kxt-foot{display:flex;justify-content:space-between;gap:10px;padding:14px 18px 18px}
+.kxt-foot .btn{min-width:150px}
+.kxt-anim{animation:kxtIn .28s ease-out}
+@keyframes kxtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kxt-anim{animation:none}.kxt-dot{transition:none}}
+@media (max-width:479.98px){.kxt-card{padding:14px 16px 6px}.kxt-h{font-size:1.15rem}.kxt-foot .btn{min-width:0;flex:1}.tutobtn{margin-right:4px}}
+@media print{.tutobtn,.kxtuto{display:none!important}}
+/* v2.74 : avec « Voir le tuto », les boutons d'en-tête de section passent à la ligne quand la place manque (jamais de défilement horizontal) */
+.sechead:has(.tutobtn){flex-wrap:wrap;row-gap:6px}
+.sechead:has(.tutobtn) .headbtns{flex-wrap:wrap;justify-content:flex-end;margin-left:auto;flex-shrink:1;min-width:0}

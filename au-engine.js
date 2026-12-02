@@ -449,6 +449,12 @@
     inp.multiple = true; const files = [], flist = doc.createElement('ul'), vbtn = doc.createElement('button'), fmsg = doc.createElement('div');
     flist.className = 'flist'; flist.id = 'auflist'; flist.hidden = true; vbtn.type = 'button'; vbtn.className = 'btn validate'; vbtn.id = 'auvalidate'; vbtn.textContent = 'Confirm imports'; vbtn.disabled = true; fmsg.id = 'aufmsg';
     if (zone) { zone.appendChild(flist); zone.appendChild(vbtn); zone.appendChild(fmsg); }
+    /* v2.74 : tax residency REQUIRED before computing (it decides the 50% CGT discount): the button stays disabled until it is chosen. */
+    { const req = doc.createElement('p'); req.className = 'warn kxreq'; req.id = 'aureq'; req.hidden = true; req.textContent = 'Required before confirming: choose your tax residency in the options above (it decides the 50% CGT discount).';
+      vbtn.insertAdjacentElement('afterend', req); const D = Object.getOwnPropertyDescriptor((doc.defaultView || root).HTMLButtonElement.prototype, 'disabled'); let want = true;
+      const upd = () => { const miss = !(resSel && resSel.value); D.set.call(vbtn, want || miss); req.hidden = !(miss && files.length); if (resSel) { resSel.classList.toggle('kxmissing', miss); resSel.setAttribute('aria-required', 'true'); } };
+      Object.defineProperty(vbtn, 'disabled', { configurable: true, get: () => D.get.call(vbtn), set: v => { want = !!v; upd(); } }); vbtn.__req = upd; upd();
+      if (resSel) resSel.addEventListener('change', upd); }
     const drawFiles = () => { flist.innerHTML = files.map((x, i) => `<li><span>${esc(x.name)} (${x.rba ? 'RBA exchange rates ' + x.rba.from + ' to ' + x.rba.to : x.p.txs.length + ' line' + (x.p.txs.length > 1 ? 's' : '')})</span> <button type="button" class="small ghost" data-rmi="${i}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join(''); flist.hidden = !files.length; };
     const drawNotes = () => { fmsg.innerHTML = notes0.join(''); };
     const dirtyFiles = () => { drawFiles(); vbtn.disabled = !files.some(x => !x.rba); cur = full = null; year = null; stale = false; dupNote = 0; out.innerHTML = ''; };

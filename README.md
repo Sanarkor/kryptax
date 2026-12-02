@@ -13,6 +13,8 @@ Aide au calcul des plus-values crypto, **100 % dans le navigateur**. Le pays se 
 
 En bêta, les modes sont moins testés que la version française et chaque chiffre doit être vérifié (un bandeau « Bêta » le rappelle).
 
+Chaque page a un bouton **« Voir le tuto »** (« See the tutorial », « Tutorial ansehen » selon la langue) : un tutoriel en 6 étapes, de l'export des relevés au téléchargement du résultat (`tuto.js`). Les réglages qui changent le montant sont **obligatoires** avant le calcul : la résidence fiscale en Australie (réduction de 50 %) et le filing status aux U.S.A. (perte déductible).
+
 En ligne : https://sanarkor.github.io/kryptax/
 
 > ⚠️ **Kryptax est un outil gratuit, à code source disponible, d'aide au calcul. Il ne constitue en aucun cas, dans aucun pays, un conseil fiscal, financier ou juridique officiel. L'utilisateur demeure seul responsable de la vérification de ses données et de sa déclaration auprès de l'administration fiscale.**
