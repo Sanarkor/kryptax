@@ -11,7 +11,7 @@ Aide au calcul des plus-values crypto, **100 % dans le navigateur**. Le pays se 
 | Canada | **bêta** | français, anglais | gains en capital (PBR moyen, perte apparente) | [docs/CA-RULES.md](docs/CA-RULES.md) |
 | Australie | **bêta** | anglais | CGT (estimation) | [docs/AU-RULES.md](docs/AU-RULES.md) |
 
-En bêta, les modes sont moins testés que la version française et chaque chiffre doit être vérifié (un bandeau « Bêta » le rappelle).
+Les pays en bêta sont **en développement** : vérifiés sur des cas types, mais pas encore sur assez de vrais relevés de chaque pays. Un bandeau « Bêta » le rappelle et demande de vérifier chaque montant avant de déclarer ; l’utilisateur reste seul responsable de sa déclaration.
 
 Chaque page a un bouton **« Voir le tuto »** (« See the tutorial », « Tutorial ansehen » selon la langue) : un tutoriel en 6 étapes, de l'export des relevés au téléchargement du résultat (`tuto.js`). Les réglages qui changent le montant sont **obligatoires** avant le calcul : la résidence fiscale en Australie (réduction de 50 %) et le filing status aux U.S.A. (perte déductible).
 

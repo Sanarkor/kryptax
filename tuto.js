@@ -24,49 +24,49 @@
       ['📥', 'Import and confirm', 'Drop your files, then click “Confirm imports”.', 'Your files never leave your browser.'],
       ['🔍', 'Check every sale', 'Each sale is matched to its lots: short term (held one year or less) or long term. Staking and airdrops are listed as income. Lines without a cost or a value are flagged “to verify”.'],
       ['📊', 'Read the result', 'Short-term and long-term totals, a Schedule D draft, and the capital loss limit ($3,000, or $1,500 if married filing separately). No tax is computed.'],
-      ['📄', 'Download', 'Get the PDF (Form 8949 and Schedule D tables), a CSV or an Excel file.', 'Beta: less tested than the French version, check every figure.']] },
+      ['📄', 'Download', 'Get the PDF (Form 8949 and Schedule D tables), a CSV or an Excel file.', 'Beta, in development: check every figure before filing.']] },
     'UK-en': { name: 'U.K.', flag: '🇬🇧', steps: [
       ['🗂️', 'Export your history', 'From each exchange or wallet, export your full transaction history (CSV, Excel or PDF), from your very first purchase.'],
       ['📥', 'Import and confirm', 'Drop your files, then click “Confirm imports”.', 'Your files never leave your browser.'],
       ['🔁', 'Matching is automatic', 'HMRC rules are applied in order: same-day acquisitions, then acquisitions in the next 30 days, then the Section 104 pool at average cost.'],
       ['📅', 'Pick the tax year', 'The U.K. tax year runs from 6 April to 5 April. Choose the year at the top of the result.'],
       ['📊', 'Read the result', 'Copy the SA108 boxes shown. The annual exempt amount is £3,000. Report if your proceeds exceed £50,000 or your gains exceed the allowance.'],
-      ['📄', 'Download', 'Get the PDF summary or a CSV.', 'Beta: less tested than the French version, check every figure.']] },
+      ['📄', 'Download', 'Get the PDF summary or a CSV.', 'Beta, in development: check every figure before filing.']] },
     'DE-de': { name: 'Deutschland', flag: '🇩🇪', steps: [
       ['🗂️', 'Historie exportieren', 'Exportieren Sie bei jeder Börse und Wallet Ihre vollständige Transaktionshistorie (CSV, Excel oder PDF) seit dem ersten Kauf.'],
       ['📥', 'Importieren und bestätigen', 'Dateien hineinziehen, dann auf „Importe bestätigen“ klicken.', 'Ihre Dateien verlassen nie Ihren Browser.'],
       ['⏳', 'Haltefrist von einem Jahr', 'Verkäufe nach mehr als einem Jahr sind steuerfrei. Die Coins werden nach FIFO zugeordnet (zuerst gekauft, zuerst verkauft).'],
       ['🎯', 'Freigrenze 1.000 €', 'Liegt der Gesamtgewinn des Jahres unter 1.000 €, ist er steuerfrei; ab 1.000 € ist alles steuerpflichtig. Staking: sonstige Einkünfte, Freigrenze 256 €.'],
       ['📊', 'Ergebnis ablesen', 'Übernehmen Sie die angezeigten Werte in die Anlage SO. Es wird keine Steuer berechnet.'],
-      ['📄', 'Herunterladen', 'PDF-Zusammenfassung oder CSV herunterladen.', 'Beta: weniger getestet als die französische Version, prüfen Sie jeden Betrag.']] },
+      ['📄', 'Herunterladen', 'PDF-Zusammenfassung oder CSV herunterladen.', 'Beta, in Entwicklung: prüfen Sie jeden Betrag vor der Abgabe.']] },
     'DE-en': { name: 'Germany', flag: '🇩🇪', steps: [
       ['🗂️', 'Export your history', 'From each exchange or wallet, export your full transaction history (CSV, Excel or PDF), from your very first purchase.'],
       ['📥', 'Import and confirm', 'Drop your files, then click “Confirm imports”.', 'Your files never leave your browser.'],
       ['⏳', 'One-year holding period', 'Sales after more than one year are tax-free. Coins are matched first in, first out (FIFO).'],
       ['🎯', '€1,000 exemption limit', 'If the year’s total gain is below €1,000 it is tax-free; from €1,000, all of it is taxable. Staking: other income, €256 limit.'],
       ['📊', 'Read the result', 'Copy the values shown into Anlage SO. No tax is computed.'],
-      ['📄', 'Download', 'Get the PDF summary or a CSV.', 'Beta: less tested than the French version, check every figure.']] },
+      ['📄', 'Download', 'Get the PDF summary or a CSV.', 'Beta, in development: check every figure before filing.']] },
     'CA-fr': { name: 'Canada', flag: '🇨🇦', steps: [
       ['🗂️', 'Exportez votre historique', 'Dans chaque plateforme ou portefeuille, exportez l’historique complet (CSV, Excel ou PDF), jusqu’à au moins 30 jours après votre dernière vente.', 'Ces 30 jours servent à repérer les pertes apparentes.'],
       ['🕐', 'Réglez les fuseaux', 'Choisissez le fuseau horaire de vos fichiers et votre fuseau fiscal (province).'],
       ['📥', 'Importez et validez', 'Glissez vos fichiers, puis touchez « Valider les imports ».', 'Vos fichiers ne quittent jamais votre navigateur.'],
       ['⚖️', 'PBR et pertes apparentes', 'Le coût est le prix de base rajusté (PBR) moyen de chaque actif. Une perte suivie ou précédée d’un rachat dans les 30 jours est refusée et ajoutée au PBR des unités rachetées.'],
       ['📊', 'Lisez le résultat', 'Gain net, gain imposable (taux d’inclusion de 1/2) et la feuille de calcul pour l’Annexe 3. Aucun impôt n’est calculé.'],
-      ['📄', 'Téléchargez', 'Le PDF ou le CSV.', 'Bêta : moins testé que la version française, vérifiez chaque montant.']] },
+      ['📄', 'Téléchargez', 'Le PDF ou le CSV.', 'Bêta, en développement : vérifiez chaque montant avant de déclarer.']] },
     'CA-en': { name: 'Canada', flag: '🇨🇦', steps: [
       ['🗂️', 'Export your history', 'From each exchange or wallet, export your full history (CSV, Excel or PDF), up to at least 30 days after your last sale.', 'Those 30 days are used to detect superficial losses.'],
       ['🕐', 'Set the time zones', 'Choose the time zone of your files and your tax time zone (province).'],
       ['📥', 'Import and confirm', 'Drop your files, then click “Confirm imports”.', 'Your files never leave your browser.'],
       ['⚖️', 'ACB and superficial losses', 'The cost is the average adjusted cost base (ACB) of each asset. A loss with a repurchase within 30 days before or after is denied and added to the ACB of the units bought back.'],
       ['📊', 'Read the result', 'Net gain, taxable gain (1/2 inclusion rate) and the worksheet for Schedule 3. No tax is computed.'],
-      ['📄', 'Download', 'Get the PDF or the CSV.', 'Beta: less tested than the French version, check every figure.']] },
+      ['📄', 'Download', 'Get the PDF or the CSV.', 'Beta, in development: check every figure before filing.']] },
     'AU-en': { name: 'Australia', flag: '🇦🇺', steps: [
       ['🗂️', 'Export your history', 'From each exchange or wallet, export your full transaction history (CSV, Excel or PDF), from your very first purchase.'],
       ['🏠', 'Confirm your residency', 'Choose your tax residency: it is required, because it decides the 50% CGT discount. Enter any net capital losses from earlier years.'],
       ['📥', 'Import and confirm', 'Drop your files, then click “Confirm imports”. Parcels are matched first in, first out for each token.', 'Your files never leave your browser.'],
       ['📅', 'Income year and 12 months', 'The income year runs from 1 July to 30 June. A parcel held at least 12 months (not counting the day bought and the day sold) is eligible for the discount.'],
       ['📊', 'Read the result', 'Losses come first, then the 50% discount, then your net capital gain. No income tax is computed.'],
-      ['📄', 'Download', 'Get the PDF or the CSV.', 'Beta: less tested than the French version, check every figure.']] }
+      ['📄', 'Download', 'Get the PDF or the CSV.', 'Beta, in development: check every figure before filing.']] }
   };
   /* Page de chaque pays : bouton d'aide à côté duquel placer « Voir le tuto », et section dont l'attribut lang donne la langue */
   const PAGES = [['FR', 'helpbtn', null, 'fr'], ['US', 'ushelpbtn', 'usmode', 'en'], ['UK', 'ukhelpbtn', 'ukmode', 'en'], ['DE', 'dehelpbtn', 'demode', 'de'], ['CA', 'cahelpbtn', 'camode', 'fr'], ['AU', 'auhelpbtn', 'aumode', 'en']];
