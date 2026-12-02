@@ -557,8 +557,8 @@ E.setSwapChoices({});
     eq(E.compute(U, (a, ts) => ts === T[2].date ? 2000 : null, null, { rewardCost: true }).total220, 1000, 'Récompense sans cours, case cochée : rien ajouté à 220');
     eq(E.compute(U, (a, ts) => ts === T[2].date || ts === T[1].date ? 2000 : null, null, { rewardCost: true }).total220, 1200, 'Récompense sans montant, case cochée : valeur au cours de réception (0,1 × 2000)');
     eq(+E.stateAt(T, P, 2025, null, { rewardCost: true }).l220, 1200, 'stateAt transmet la case'); }
-  { const AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8'); // v2.36 : case l.220 cochée par défaut ; seul un « 0 » enregistré (décochage explicite) la décoche
-    eq(AP.includes('function rwOn() { return manual.rewardCost !== 0; }') && AP.includes('manual.rewardCost = e.target.checked ? 1 : 0;') && !AP.includes('!!manual.rewardCost') ? 1 : 0, 1, 'Case ligne 220 : cochée par défaut, décochage explicite conservé'); }
+  { const AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8'); // v2.70 : case l.220 décochée par défaut (coût 0 €) ; seul un « 1 » enregistré (cochage explicite) l'active
+    eq(AP.includes('function rwOn() { return manual.rewardCost === 1; }') && AP.includes('manual.rewardCost = e.target.checked ? 1 : 0;') && !AP.includes('!!manual.rewardCost') ? 1 : 0, 1, 'Case ligne 220 : décochée par défaut (coût 0 €), cochage explicite conservé'); }
   { // v2.42 : cours implicite de la cession (213/qté) jamais « ≈ » même si la synthèse a valorisé l'actif cédé au même instant ; 3 retraits « Ignorer » (fictif)
     const KP = require('./pipeline.js'), T0 = Date.UTC(2024, 0, 10, 9), TS = Date.UTC(2024, 11, 5, 10, 20, 48);
     const X = [{ id: 'a', date: T0, type: 'BUY', asset: 'BTC', qty: 0.1, eur: 4000 }, { id: 'b', date: T0 + 1e3, type: 'BUY', asset: 'SOL', qty: 2, eur: 200 },
