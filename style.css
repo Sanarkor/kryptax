@@ -619,7 +619,7 @@ select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:
 .kxhelp h3{margin:14px 0 4px;font-size:.98rem}.kxh-file{max-width:100%}
 .kxh-prev{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
 .kxh-count{margin:6px 0;font-weight:600;color:var(--acc)}.kxh-ok{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-weight:600}
-.kxh-mail{display:inline-block;text-decoration:none}.kxh-mail.off{opacity:.5;pointer-events:none}.kxh-privacy{margin:14px 0 0;font-size:.8em;color:var(--muted)}
+.kxh-mail,.kxh-gmail{display:inline-block;text-decoration:none;margin:2px 6px 2px 0}.kxh-mail.off,.kxh-gmail.off{opacity:.5;pointer-events:none}.kxh-privacy{margin:14px 0 0;font-size:.8em;color:var(--muted)}
 @media print{.kxhelpbtn,.kxhelp{display:none!important}}
 
 /* v2.82 bouton « Aidez-moi à améliorer Kryptax » à côté de l'étiquette Bêta */
