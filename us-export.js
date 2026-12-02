@@ -84,8 +84,10 @@
           if (hl && c.section === 'body') { c.cell.styles.fillColor = [255, 236, 200]; c.cell.styles.fontStyle = 'bold'; } } });
       y = doc.lastAutoTable.finalY + 6;
     };
-    for (const P of D.parts) tbl(P.title, P.rows.length ? P.rows.map(r => r.cells) : [['No sale in this part'].concat(D.head.slice(1).map(() => ''))], P.total, false);
-    if (D.tv.length) tbl('Not on Form 8949 - not in the totals (details)', D.tv.map(r => r.cells), null, true);
+    const short = !!(opts && opts.short); // v2.76 : short = totals to copy + Schedule D; detailed = every Form 8949 line + how to read
+    if (short) { y += 4; doc.setFontSize(9); for (const s of doc.splitTextToSize('Short version: totals to copy and Schedule D only. Download the detailed PDF for every Form 8949 line (each lot, dates, proceeds, cost, gain).', W - 2 * M)) { doc.text(s, M, y); y += 4.6; } }
+    else { for (const P of D.parts) tbl(P.title, P.rows.length ? P.rows.map(r => r.cells) : [['No sale in this part'].concat(D.head.slice(1).map(() => ''))], P.total, false);
+      if (D.tv.length) tbl('Not on Form 8949 - not in the totals (details)', D.tv.map(r => r.cells), null, true); }
     const SD = eng().scheduleD(res, (opts || {}).cat, (opts || {}).carry, (opts || {}).fstat); doc.addPage(); y = 16;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(ascii(SD.title), M, y); doc.setFontSize(10); doc.setTextColor(170, 0, 0); doc.text(ascii(SD.warn), M, y + 6); doc.setTextColor(0); doc.setFont('helvetica', 'normal');
     doc.autoTable({ startY: y + 10, head: [['Line', 'Description', '(d) Proceeds', '(e) Cost', '(g) Adjustments', '(h) Gain or (loss)', 'Note']],
@@ -94,13 +96,15 @@
       didParseCell: c => { if (c.section === 'head' && c.column.index >= 2 && c.column.index <= 5) c.cell.styles.halign = 'right';
         if (c.section === 'body' && ['7', '15', '16', '21'].includes(SD.lines[c.row.index].line) && !SD.lines[c.row.index].nc && c.column.index === 5) c.cell.styles.textColor = api.COPY;
         if (c.section === 'body' && SD.lines[c.row.index].nc) { c.cell.styles.textColor = 150; c.cell.styles.fillColor = [240, 240, 240]; } } });
+    if (!short) { let ye = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 20) + 8; const ex = doc.splitTextToSize('How to read: each Form 8949 line is one lot of a sale. Cost = purchase price + fees; proceeds = sale amount - fees. Held one year or less = short term, more than one year = long term (counted from the day after the purchase; an asset bought on the last day of a month is long term from the 1st day of the 13th following month). Staking and airdrops are ordinary income and the cost basis of the new lot. A net capital loss is deductible up to $3,000 a year ($1,500 if married filing separately), the rest is carried over.', W - 2 * M);
+      if (ye + ex.length * 4.4 > H - 14) { doc.addPage(); ye = 16; } doc.setFontSize(8.5); doc.setTextColor(40); for (const s of ex) { doc.text(s, M, ye); ye += 4.4; } doc.setTextColor(0); }
     const n = doc.internal.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(80); doc.text(D.foot, M, H - 7); doc.text('Page ' + i + ' / ' + n, W - M, H - 7, { align: 'right' }); doc.setTextColor(0); }
     return doc;
   }
   function download(jsPDF, res, doc0, opts) {
     const d = (doc0 || root.document), blob = makePdf(jsPDF, res, opts).output('blob'), a = d.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = eng().stampName('kryptax-us-summary', 'pdf'); d.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    a.href = URL.createObjectURL(blob); a.download = eng().stampName(opts && opts.short === false ? 'kryptax-us-detailed' : 'kryptax-us-summary', 'pdf'); d.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const api = { summaryData, makePdf, download, FOOT, COPY };
   if (typeof module !== 'undefined') module.exports = api; else root.KryptaxUSExport = api;
