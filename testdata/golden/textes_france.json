@@ -131,7 +131,7 @@
  "Données gardées dans ce navigateur",
  "Vos transactions, vos saisies et les cours déjà trouvés sont enregistrés dans le stockage local de ce navigateur, sur cet appareil uniquement. Le bouton « ↺ Réinitialiser » efface tout.",
  "Pas de compte, pas de pistage",
- "Pas de compte, pas de publicité, pas de cookie, pas de traceur, pas de mesure d'audience.",
+ "Pas de compte, pas de cookie, pas de traceur, pas de mesure d'audience. Une annonce peut s'afficher pendant le calcul : elle est intégrée à la page (texte et image hébergés par Kryptax), ignorable après quelques secondes, sans cookie ni traceur, et ne reçoit aucune de vos données.",
  "Responsabilité",
  "Kryptax est un outil gratuit, à code source disponible, d'aide au calcul du formulaire 2086. Il ne constitue en aucun cas un conseil fiscal, financier ou juridique officiel. L'utilisateur demeure seul responsable de la vérification de ses données et de sa déclaration auprès de l'administration fiscale. Vérifiez les montants avec la notice officielle 2086.",
  "Dons",

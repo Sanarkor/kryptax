@@ -60,6 +60,9 @@ Les conventions propres à chaque plateforme (formats d'import, frais, règles v
 - **Calcul** : court terme si détenu 1 an ou moins, long terme au-delà ; revenus (staking, airdrops, intérêts) listés à part ; lignes sans coût ou sans valeur « à vérifier », hors totaux. Pas de calcul d'impôt, pas de wash sale, pas d'impôts d'État.
 - **Exports** : PDF (tableaux Form 8949 et Schedule D sur une page à part), CSV lisible par un tableur et Excel (.xlsx).
 
+## Annonce (v2.79)
+Une annonce peut s'afficher **pendant le calcul**, après le bouton de validation de chaque pays : le résultat reste masqué derrière jusqu'à ce qu'on la passe (possible après 5 secondes), au plus une fois toutes les 10 minutes. Elle est **intégrée à la page** (`ads.js` : texte, lien et image facultative hébergés dans le dépôt) : aucune régie, aucun script externe, aucun cookie, aucun traceur, aucune donnée transmise. Pour une annonce de partenaire, remplacer le contenu de `ADS` dans `ads.js`.
+
 ## Confidentialité et stockage local
 Rien n'est envoyé. Par défaut, le navigateur **conserve en localStorage, sans limite de durée** les données qui évitent de tout réimporter :
 - transactions, saisies, choix d'échanges, soldes et états (`kryptax.*`) ;
