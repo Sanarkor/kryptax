@@ -88,14 +88,14 @@
       root.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
       const doc = await root.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; let lines = [];
       for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); lines = lines.concat(KP ? KP.itemsToLines(c.items) : c.items.map(x => x.str)); }
-      return lines;
+      return { lines, kind: 'pdf' };
     }
     if (/\.xlsx?$/i.test(file.name)) {
       if (!root.XLSX && root.KxLib) await root.KxLib.load('xlsx');
       const wb = root.XLSX.read(await file.arrayBuffer(), { cellDates: true });
-      return wb.SheetNames.flatMap(nm => root.XLSX.utils.sheet_to_csv(wb.Sheets[nm]).split(/\r?\n/));
+      return { lines: wb.SheetNames.flatMap(nm => root.XLSX.utils.sheet_to_csv(wb.Sheets[nm]).split(/\r?\n/)), kind: 'csv' };
     }
-    return (await file.text()).split(/\r?\n/);
+    return { lines: (await file.text()).split(/\r?\n/), kind: 'csv' };
   }
 
   let dlg = null;
@@ -114,10 +114,10 @@
     q('.kxh-intro').textContent = T.intro; q('.kxh-free').textContent = T.free; q('.kxh-s1').textContent = T.s1; q('.kxh-s1h').textContent = T.s1h;
     q('.kxh-s2').textContent = T.s2; q('.kxh-s2h').textContent = T.s2h; q('.kxh-dl').textContent = T.dl; q('.kxh-ok span').textContent = T.consent;
     q('.kxh-s3').textContent = T.s3; q('.kxh-share').textContent = T.share; q('.kxh-shareh').textContent = T.shareh; q('.kxh-or').textContent = T.orMail; q('.kxh-mailh').textContent = T.mailh; q('.kxh-gmail').textContent = T.gmail; q('.kxh-gmailh').textContent = T.gmailh; q('.kxh-mail').textContent = T.mail; q('.kxh-privacy').textContent = T.privacy;
-    let outName = '', ready = false;
+    let outName = '', ready = false, kind = 'pdf';
     const mail = q('.kxh-mail'), consent = q('.kxh-consent'), share = q('.kxh-share');
     /* v2.83 : téléphone (et navigateurs qui savent partager un fichier) : menu Partager du système, fichier déjà joint, adresse copiée */
-    const file = () => { try { return new root.File([q('.kxh-prev').value], outName, { type: 'text/plain' }); } catch (e) { return null; } };
+    const file = () => { try { return new root.File([q('.kxh-prev').value], outName, { type: kind === 'pdf' ? 'text/plain' : 'text/csv' }); } catch (e) { return null; } };
     const canShare = () => { try { const f = file(); return !!(f && root.navigator && root.navigator.share && root.navigator.canShare && root.navigator.canShare({ files: [f] })); } catch (e) { return false; } };
     share.addEventListener('click', async () => { if (share.disabled) return; const f = file(); if (!f) return;
       try { if (root.navigator.clipboard && root.navigator.clipboard.writeText) { await root.navigator.clipboard.writeText(TO); q('.kxh-copied').textContent = T.copied; } } catch (e) {}
@@ -137,30 +137,34 @@
     q('.kxh-file').addEventListener('change', async e => {
       const f = e.target.files && e.target.files[0]; if (!f) return; ready = false; consent.checked = false; upd(); q('.kxh-res').hidden = false; q('.kxh-count').textContent = T.reading; q('.kxh-prev').value = '';
       try {
-        const lines = await readLines(f), KP = root.KryptaxPipeline, holder = KP && KP.holderFromLines ? KP.holderFromLines(lines) : '', r = anonymize(lines, holder);
+        const rd = await readLines(f), lines = rd.lines, KP = root.KryptaxPipeline, holder = KP && KP.holderFromLines ? KP.holderFromLines(lines) : '', r = anonymize(lines, holder);
         if (!r.lines.join('').trim()) { q('.kxh-count').textContent = T.none; return; }
-        q('.kxh-prev').value = r.lines.join('\n'); q('.kxh-count').textContent = r.masked + ' ' + T.masked;
-        const d = new Date(), z = n => String(n).padStart(2, '0'); outName = `kryptax-releve-anonymise_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.txt`; ready = true; upd();
+        /* v2.84 : sortie réimportable dans Kryptax comme l'original : PDF -> lignes précédées du repère (relues par le lecteur de PDF), CSV/Excel -> vrai .csv */
+        kind = rd.kind; q('.kxh-prev').value = (kind === 'pdf' ? (KP && KP.ANON_MARK || '#KRYPTAX-LIGNES-PDF v1') + '\n' : '') + r.lines.join('\n'); q('.kxh-count').textContent = r.masked + ' ' + T.masked;
+        const d = new Date(), z = n => String(n).padStart(2, '0'); outName = `kryptax-releve-anonymise_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` + (kind === 'pdf' ? '.txt' : '.csv'); ready = true; upd();
       } catch (x) { q('.kxh-count').textContent = T.none; }
     });
-    q('.kxh-dl').addEventListener('click', () => { if (!ready) return; const b = new Blob([q('.kxh-prev').value], { type: 'text/plain;charset=utf-8' }), a = doc.createElement('a');
+    q('.kxh-dl').addEventListener('click', () => { if (!ready) return; const b = new Blob([q('.kxh-prev').value], { type: (kind === 'pdf' ? 'text/plain' : 'text/csv') + ';charset=utf-8' }), a = doc.createElement('a');
       a.href = URL.createObjectURL(b); a.download = outName; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
   /* v2.82 : bouton à côté de « Bêta » dans le bandeau de chaque pays en bêta (remis si le bandeau est réécrit au changement de langue) ;
      en pied de page seulement sur la page France (pas de bandeau bêta). */
   function mount(doc) {
-    const foot = doc.querySelector('.privlink'); if (!foot || doc.getElementById('kxhelpbtn')) return;
-    const b = el(doc, 'button', 'small ghost kxhelpbtn'); b.type = 'button'; b.id = 'kxhelpbtn'; b.setAttribute('aria-haspopup', 'dialog');
-    foot.parentNode.insertBefore(b, foot); b.addEventListener('click', () => open(doc));
+    /* v2.84 : page France : ligne en haut de page, au même niveau que le bandeau « Bêta » des autres pays (sans étiquette Bêta) */
+    const main = doc.querySelector('main'); if (!main || doc.getElementById('kxhelpbtn')) return;
+    const bar = el(doc, 'p', 'kxfrbar'); bar.id = 'kxfrbar';
+    const b = el(doc, 'button', 'small kxhelpbeta kxhelpbtn'); b.type = 'button'; b.id = 'kxhelpbtn'; b.setAttribute('aria-haspopup', 'dialog');
+    bar.appendChild(b); bar.appendChild(el(doc, 'span', 'kxfrbar-t', 'Vérifié sur des cas types : vos relevés anonymisés m’aident à fiabiliser Kryptax (facultatif).'));
+    main.parentNode.insertBefore(bar, main); b.addEventListener('click', () => open(doc));
     const beta = () => { for (const [id, , def] of PAGES) { const sec = doc.getElementById(id), ban = sec && sec.querySelector('.usbeta'); if (!ban) continue;
       const l = ((sec.getAttribute('lang') || def).slice(0, 2)), lang = L[l] ? l : 'en', txt = '🤝 ' + L[lang].btn;
       let x = ban.querySelector('.kxhelpbeta'); if (!x) { x = el(doc, 'button', 'small kxhelpbeta'); x.type = 'button'; x.setAttribute('aria-haspopup', 'dialog'); x.addEventListener('click', () => open(doc));
         const tag = ban.querySelector('.betatag'); if (tag) tag.insertAdjacentElement('afterend', x); else ban.insertBefore(x, ban.firstChild); }
       if (x.textContent !== txt) x.textContent = txt; } };
-    const sync = () => { const c = current(doc); b.textContent = '🤝 ' + L[c.lang].btn; b.hidden = c.page !== 'France'; beta(); };
+    const sync = () => { const c = current(doc); b.textContent = '🤝 ' + L[c.lang].btn; bar.hidden = c.page !== 'France' || !!main.hidden; beta(); };
     sync();
-    if (root.MutationObserver) { const mo = new root.MutationObserver(sync); PAGES.forEach(([id]) => { const sec = doc.getElementById(id); if (sec) { mo.observe(sec, { attributes: true, attributeFilter: ['hidden', 'lang'] }); const ban = sec.querySelector('.usbeta'); if (ban) mo.observe(ban, { childList: true }); } }); }
+    if (root.MutationObserver) { const mo = new root.MutationObserver(sync); PAGES.forEach(([id]) => { const sec = doc.getElementById(id); if (sec) { mo.observe(sec, { attributes: true, attributeFilter: ['hidden', 'lang'] }); mo.observe(main, { attributes: true, attributeFilter: ['hidden'] }); const ban = sec.querySelector('.usbeta'); if (ban) mo.observe(ban, { childList: true }); } }); }
   }
   const api = { L, TO, anonymize, current };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

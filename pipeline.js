@@ -840,6 +840,14 @@
     if (dt.items && dt.items.length) return Array.from(dt.items).filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
     return Array.from(dt.files || []);
   }
-  const api = { priceSources, priceSummary, howLabel, sections, hasFileDrag, droppedFiles, numMode, dateMode, cellDate, badSummary, alertAssets, hasTime, minKey, precLabel, cessionPrec, prepareRetry, holderFromLines, holderFromRows, normName, maskName, checkHolders, mergeImport, fileList, txKey, priceLookup, pool, parsePdfLines, itemsToLines, importRows, twinFix, resolveRecon, reconList, qtyChoices, makeSources, prepare, observed };
+  /* v2.84 : fichier anonymisé d'un relevé PDF (« Aidez-moi à améliorer Kryptax ») : 1re ligne « #KRYPTAX-LIGNES-PDF v1 », puis les lignes
+     extraites du PDF. Renvoie ces lignes (relues par le même lecteur que le PDF d'origine), ou null si ce n'est pas un tel fichier. */
+  const ANON_MARK = '#KRYPTAX-LIGNES-PDF v1';
+  function anonLines(data) {
+    let t; try { t = typeof data === 'string' ? data : new TextDecoder('utf-8').decode(data instanceof Uint8Array ? data.subarray(0, 4 * 1024 * 1024) : new Uint8Array(data)); } catch (e) { return null; }
+    t = t.replace(/^\uFEFF/, ''); if (!t.startsWith(ANON_MARK)) return null;
+    const L = t.split(/\r?\n/).slice(1); while (L.length && !L[L.length - 1].trim()) L.pop(); return L;
+  }
+  const api = { anonLines, ANON_MARK, priceSources, priceSummary, howLabel, sections, hasFileDrag, droppedFiles, numMode, dateMode, cellDate, badSummary, alertAssets, hasTime, minKey, precLabel, cessionPrec, prepareRetry, holderFromLines, holderFromRows, normName, maskName, checkHolders, mergeImport, fileList, txKey, priceLookup, pool, parsePdfLines, itemsToLines, importRows, twinFix, resolveRecon, reconList, qtyChoices, makeSources, prepare, observed };
   if (typeof module !== 'undefined') module.exports = api; else root.KryptaxPipeline = api;
 })(this);

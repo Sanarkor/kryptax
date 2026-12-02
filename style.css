@@ -625,3 +625,9 @@ select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:
 /* v2.82 bouton « Aidez-moi à améliorer Kryptax » à côté de l'étiquette Bêta */
 .kxhelpbeta{margin:0 8px 0 4px;padding:.15em .7em;border-radius:999px;font-size:.8em;font-weight:700;vertical-align:1px;background:linear-gradient(135deg,#22d3ee,#10b981);color:#04131c;border:0;white-space:nowrap}
 .kxhelpbeta:hover,.kxhelpbeta:focus-visible{filter:brightness(1.08);box-shadow:0 0 0 3px rgba(34,211,238,.35)}
+
+/* v2.84 page France : ligne « Aidez-moi à améliorer Kryptax » en haut, au niveau du bandeau Bêta des autres pays */
+.kxfrbar{max-width:768px;margin:6px auto 4px;padding:6px 12px;box-sizing:border-box;text-align:center;font-size:.88em;color:var(--muted)}
+.kxfrbar .kxhelpbeta,.kxfrbar .kxhelpbtn{display:inline-block;margin:0 8px 2px 0;vertical-align:1px}
+@media (min-width:1024px){.kxfrbar{max-width:var(--kx-w);padding:0 var(--kx-pad);margin:-10px auto 14px}}
+@media print{.kxfrbar{display:none!important}}

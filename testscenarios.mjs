@@ -51,4 +51,15 @@ for (const [files, want, extra, label] of S) {
   const same = Object.keys(want).length === Object.keys(got).length && Object.keys(want).every(y => got[y] && got[y].every((v, i) => v === want[y][i]));
   chk(same && (!extra || extra(R)), label + (same ? '' : ' — attendu ' + JSON.stringify(want) + ', obtenu ' + JSON.stringify(got)) + (same && extra && !extra(R) ? ' — contrôle supplémentaire en échec' : ''));
 }
+// v2.84 : le relevé PDF anonymisé (« Aidez-moi à améliorer Kryptax ») se réimporte exactement comme l'original
+{ const H = require('./help.js'), f = path.join(DIR, '01_revolut_releve_fictif.pdf');
+  const doc = await pdfjs.getDocument({ verbosity: 0, isEvalSupported: false, data: new Uint8Array(fs.readFileSync(f)) }).promise; let lines = [];
+  for (let i = 1; i <= doc.numPages; i++) lines = lines.concat(P.itemsToLines((await (await doc.getPage(i)).getTextContent()).items));
+  const an = H.anonymize(lines, P.holderFromLines(lines)), txt = P.ANON_MARK + '\n' + an.lines.join('\n'), back = P.anonLines(new TextEncoder().encode(txt));
+  const r = P.parsePdfLines(back), res = P.importRows(r.rows, { asset: 0, type: 1, qty: 2, price: 3, eur: 4, fee: 5, date: 6 }, KPF.importOpts('revolut-releve', { source: 'anon.txt' }), uid);
+  if (r.fiat.length) E.markStatementLegs(res.txs, r.fiat.join('\n')); E.detectSwaps(res.txs);
+  const fn = P.priceLookup(res.txs, {}, {}, { zeroIfUnknown: true }), Y = E.byYear(E.compute(res.txs, (a, ts) => fn(a, ts), null, {})), y = Y[2026];
+  chk(!/Camille|Exemple|Imaginaire/.test(txt) && y && r2(y.total218) === 749.46 && r2(y.total224) === 149.46 && res.txs.filter(t => t.type === 'EXCH_OUT').length === 1 && E.checkBalances(res.txs, r.balances.closing, r.balances.to).every(b => b.ok),
+    'Relevé PDF anonymisé puis réimporté : même résultat que l’original (749,46 € / +149,46 €, échange prouvé, soldes), sans le nom ni l’adresse');
+  chk(P.anonLines('Date,Type\n1,2') === null && P.anonLines('\uFEFF' + P.ANON_MARK + '\nA\r\nB\n\n').join('|') === 'A|B', 'Repère des fichiers anonymisés : reconnu (BOM, CRLF), CSV ordinaire ignoré'); }
 console.log(ok ? 'testscenarios : tout est OK (' + n + ')' : 'testscenarios : ÉCHEC'); process.exit(ok ? 0 : 1);

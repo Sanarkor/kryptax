@@ -204,6 +204,7 @@
     for (const file of files) { try {
       if (KP.fileList(txs).some(f => f.name === file.name)) { holdInfo = 'Fichier déjà ajouté, ignoré : ' + file.name; renderFiles(); continue; }
       if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') { await importPdf(file); continue; }
+      { const al = /\.(txt|kx)$/i.test(file.name) ? KP.anonLines(new Uint8Array(await file.arrayBuffer())) : null; if (al) { await importLines(file, al); continue; } } // v2.84 : relevé PDF anonymisé
       if (/\.xlsx?$/i.test(file.name)) {
         if (!window.XLSX && window.KxLib) { try { await KxLib.load('xlsx'); } catch (e) {} } // v2.68 : chargé à la demande
         if (!window.XLSX) { showErr('Lecture Excel indisponible, rechargez la page.'); continue; }
@@ -238,6 +239,10 @@
     let lines = [];
     for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); lines = lines.concat(KP.itemsToLines(c.items)); }
     $('#progress').textContent = '';
+    return importLines(file, lines);
+  }
+  /* v2.84 : lignes d'un relevé PDF, extraites du PDF ou relues depuis un fichier anonymisé (même traitement) */
+  async function importLines(file, lines) {
     { const B = KF.binancePdfRows && KF.binancePdfRows(lines); if (B) { showMapping(file.name, B, false); if (B.info.unread) showErr(file.name + ' : ' + B.info.unread + ' ligne(s) d’opération du PDF Binance non lue(s), à vérifier.', true); return; } } // v2.42 : relevé PDF Binance « Transaction History » = même lecture que le CSV
     const r = KP.parsePdfLines(lines);
     if (!r.rows.length && !r.fiat.length && !r.rows2.length) return showErr(file.name + ' : aucune opération crypto trouvée dans ce PDF.' + (r.amb.length ? ' ' + r.amb.length + ' ligne(s) ambiguë(s) non importée(s) : ' + r.amb.map(a => a.why).join(' ; ') + '.' : ''));
