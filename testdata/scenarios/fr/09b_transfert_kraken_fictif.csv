@@ -1,0 +1,4 @@
+"txid","refid","time","type","subtype","aclass","asset","wallet","amount","fee","balance"
+"LFAKE9-00001","QFAKE9-00001","2026-03-01 09:30:00","deposit","","currency","XXBT","spot / main",0.0100000000,0.0000000000,0.0100000000
+"LFAKE9-00002","TFAKE9-00001","2026-06-01 10:00:00","trade","","currency","XXBT","spot / main",-0.0100000000,0.0000000000,0.0000000000
+"LFAKE9-00003","TFAKE9-00001","2026-06-01 10:00:00","trade","","currency","ZEUR","spot / main",700.0000,0.0000,700.0000
