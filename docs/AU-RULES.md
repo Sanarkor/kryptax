@@ -29,7 +29,7 @@ Status: **beta** (v2.55, Nov 2026). Estimate for an **Australian resident indivi
 - Own transfers (Send/Receive/Transfer): no CGT event; parcels keep date and cost base.
 - Unknown cost base (missing history, reward/airdrop without value, stablecoin-valued row): **excluded and listed to verify, never 0**.
 - Losses: current-year losses first against gains not eligible for the discount, then the rest; then prior-year net capital losses (amount typed by the user) in the same order; then the 50% discount **only if the user confirms residency for the whole period**. Leftover losses are shown as carried forward.
-- 12 months: eligible when the event day ≥ the day after the anniversary; anniversary of 29 Feb = 1 March (conservative).
+- 12 months: eligible when the event day ≥ the day after the anniversary. Anniversary of 29 Feb = 28 Feb (v2.72): the 12 months that start on 1 Mar end on 28 Feb (a period of months starting on a day missing from the final month ends on that month's last day), so a CGT event on 1 Mar is eligible. Before v2.72: anniversary 1 Mar, event on 1 Mar not eligible (too conservative).
 - Staking/mining/interest rewards: ordinary income, shown separately, cost base = value when known.
 - Airdrops: listed to review; cost base = value only if given in the file; never invented, never 0.
 - Possible wash sale: loss with an acquisition of the same token within 30 days is **flagged only** (loss kept).
