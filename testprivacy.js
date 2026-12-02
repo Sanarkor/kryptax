@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testprivacy.js — v2.64 : « Ne rien mémoriser » / « Effacer mes données » (jsdom, sans navigateur). Données FICTIVES.
 // jsdom : JSDOM_PATH, sinon require('jsdom'), sinon installation globale (npm root -g).
 const fs = require('fs'), R = __dirname + '/';

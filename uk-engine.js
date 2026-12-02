@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - U.K. module v1 (separate from the French and U.S. engines; engine.js / formats.js / us-engine.js are only READ, never changed).
    Estimate of Capital Gains Tax figures on cryptoasset exchange tokens for a U.K. individual, from a CSV, Excel or PDF file; values in another currency are converted to GBP (ECB rates, CG78310).
    Not tax advice. Rules used, with their sources (read on gov.uk on 2026-11-03, see docs/UK-RULES.md):
@@ -270,12 +272,15 @@
     const rows = Y.disposals.map(x => [dmy(x.date), x.asset, String(+x.qty.toPrecision(10)), gbp(x.proceeds), gbp(x.cost), gbp(x.gain), x.parts.map(ruleText).join(' + '), x.status === 'ok' ? '' : x.status].map(ascii));
     return { title: 'Kryptax U.K. - Capital gains summary (estimate)', info: info.map(ascii), head: ['Date', 'Asset', 'Qty', 'Proceeds', 'Costs', 'Gain/loss', 'Matching', 'Status'], rows, foot: ascii(LEGAL) };
   }
-  function pdf(jsPDF, res, y) {
+  function pdf(jsPDF, res, y, short) { // v2.76 : short = totals to copy only; otherwise detailed (every disposal + how to read)
     const D = pdfData(res, y), doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }); let yy = 40;
     const t0 = doc.text.bind(doc); doc.text = (s, ...a) => t0(Array.isArray(s) ? s.map(ascii) : ascii(s), ...a); /* v2.36a: every PDF text line ASCII (tested) */ 
     doc.setFontSize(14); doc.text(D.title, 40, yy); yy += 20; doc.setFontSize(9);
     D.info.forEach(l => { doc.splitTextToSize(l, 760).forEach(s => { doc.text(s, 40, yy); yy += 12; }); });
-    if (doc.autoTable) doc.autoTable({ head: [D.head], body: D.rows, startY: yy + 6, styles: { fontSize: 8 }, margin: { left: 40, right: 40 } });
+    if (short) { yy += 6; doc.splitTextToSize('Short version: totals to copy only. Download the detailed PDF for every disposal and the matching used (same day, 30 days, Section 104 pool).', 760).forEach(s => { doc.text(s, 40, yy); yy += 12; }); }
+    else { if (doc.autoTable) doc.autoTable({ head: [D.head], body: D.rows, startY: yy + 6, styles: { fontSize: 8 }, margin: { left: 40, right: 40 } });
+      let ye = (doc.lastAutoTable ? doc.lastAutoTable.finalY : yy) + 18; const ph = doc.internal.pageSize.getHeight(), el = doc.splitTextToSize('How to read: each row is a disposal. Matching follows the HMRC order: acquisitions on the same day, then in the next 30 days, then the Section 104 pool at average cost. Allowable costs include the purchase price and fees. Gain = proceeds - allowable costs. Tax year 6 April to 5 April.', 760);
+      if (ye + el.length * 11 > ph - 34) { doc.addPage(); ye = 40; } doc.setFontSize(8.5); el.forEach(s => { doc.text(s, 40, ye); ye += 11; }); }
     const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.text(D.foot, 40, doc.internal.pageSize.getHeight() - 20); }
     return doc;
   }
@@ -311,14 +316,14 @@
           + `<div class="scroll"><table class="us8949"><tr><th>Date</th><th>Asset</th><th>Quantity</th><th>Value GBP</th><th>Type</th></tr>${Y.income.map(x => `<tr class="${x.airdrop || x.gbp == null ? 'tv' : ''}"><td>${dmy(x.day * DAY)}</td><td>${esc(x.asset)}</td><td>${+x.qty.toPrecision(10)}</td><td>${x.airdrop ? 'airdrop, to verify' : x.gbp == null ? 'value missing - to verify' : gbp(x.gbp)}</td><td>${esc(x.type)}</td></tr>`).join('')}</table></div>` : '')
         + `<details class="usdet" open><summary>Disposals (${Y.disposals.length})</summary><div class="scroll"><table class="us8949"><tr><th>Date</th><th>Asset</th><th>Quantity</th><th>Proceeds</th><th>Allowable costs</th><th>Gain/loss</th><th>Matching</th></tr>${tr}</table></div></details>`
         + skippedHtml() + (cur.platform ? `<p class="hint" id="ukplatform">Format recognised: ${esc(cur.platform)}${cur.tzNote ? ' (' + esc(/converties en UTC/.test(cur.tzNote) ? 'times converted from the fixed UTC offset given in the file' : /non indiqu/.test(cur.tzNote) ? 'time zone not given in the file' : 'times in UTC') + ')' : ''}. Amounts in their own currency, converted to GBP; exchanges between tokens and rewards have no GBP value in the file — to verify.</p>` : '')
-        + `<p class="usexp"><button type="button" id="ukpdf" class="btn"${W.jspdf ? '' : ' hidden'}>Download PDF summary</button> <button type="button" id="ukcsv" class="btn ghost">Download CSV (summary)</button></p>`;
+        + `<p class="usexp"><button type="button" id="ukpdf" class="btn"${W.jspdf ? '' : ' hidden'}>Download short PDF</button> <button type="button" id="ukpdffull" class="btn"${W.jspdf ? '' : ' hidden'}>Download detailed PDF</button> <button type="button" id="ukcsv" class="btn ghost">Download CSV (summary)</button></p>`;
     }
     const skippedHtml = () => { const S = cur ? cur.skipped.filter(x => !x.kept) : []; return S.length ? `<p class="hint">${S.length} line${S.length > 1 ? 's' : ''} skipped: ${esc(groupLines(S, 5).map(g => g.text).join('; '))}.</p>` : ''; };
     out.addEventListener('change', e => { if (e.target.id === 'ukyear') { year = e.target.value; render(); } });
     out.addEventListener('click', e => {
       if (!full || !year) return;
       if (e.target.id === 'ukcsv') save(new Blob(['\uFEFF', toCSV(full, year)], { type: 'text/csv;charset=utf-8' }), stamp('kryptax-uk-summary', 'csv'));
-      if (e.target.id === 'ukpdf' && W.jspdf) pdf(W.jspdf.jsPDF, full, year).save(stamp('kryptax-uk-summary', 'pdf'));
+      if ((e.target.id === 'ukpdf' || e.target.id === 'ukpdffull') && W.jspdf) { const s = e.target.id === 'ukpdf'; pdf(W.jspdf.jsPDF, full, year, s).save(stamp(s ? 'kryptax-uk-summary' : 'kryptax-uk-detailed', 'pdf')); }
     });
     { const hb = doc.getElementById('ukhelpbtn'), hp = doc.getElementById('ukhelppanel'); if (hb && hp) hb.addEventListener('click', () => { const op = hp.hidden; hp.hidden = !op; hb.setAttribute('aria-expanded', String(op)); }); }
     { const rb = doc.getElementById('ukreset'); if (rb) rb.addEventListener('click', () => { if (!W.confirm('Reset everything? The imported files and the results on this page will be cleared.')) return; cur = full = null; year = null; inp.value = ''; out.innerHTML = ''; files.length = 0; fmsg.innerHTML = ''; dirtyFiles(); }); }

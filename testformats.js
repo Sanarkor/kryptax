@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testformats.js — lecture des CSV : colonnes génériques (Montant, Montant EUR, Total, Valeur…) et formats de plateformes.
 // Tous les fichiers de testdata/formats sont ENTIÈREMENT FICTIFS (en-têtes publiés, valeurs inventées).
 const F = require('./formats.js'), P = require('./pipeline.js'), E = require('./engine.js'), X = require('./export.js'), fs = require('fs');

@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax Australia (beta) — tests with expected values computed BY HAND (ENTIRELY FICTITIOUS data). Run under several TZ (npm run test:tz). */
 const fs = require('fs'), A = require('./au-engine.js');
 let ok = 0, ko = 0;

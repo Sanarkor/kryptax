@@ -1,0 +1,8 @@
+"txid","refid","time","type","subtype","aclass","asset","wallet","amount","fee","balance"
+"LFAKE1-00001","QFAKE1-00001","2026-01-03 09:00:00","deposit","","currency","ZEUR","spot / main",1500.0000,0.0000,1500.0000
+"LFAKE1-00002","TFAKE1-00001","2026-01-04 10:00:00","trade","","currency","ZEUR","spot / main",-1200.0000,3.1200,296.8800
+"LFAKE1-00003","TFAKE1-00001","2026-01-04 10:00:00","trade","","currency","XETH","spot / main",0.4000000000,0.0000000000,0.4000000000
+"LFAKE1-00004","SFAKE1-00001","2026-03-01 00:00:00","earn","reward","currency","ETH","earn / flexible",0.0015000000,0.0000000000,0.4015000000
+"LFAKE1-00005","SFAKE1-00002","2026-04-01 00:00:00","earn","reward","currency","ETH","earn / flexible",0.0015000000,0.0000000000,0.4030000000
+"LFAKE1-00006","TFAKE1-00002","2026-07-07 10:00:00","trade","","currency","XETH","spot / main",-0.4030000000,0.0000000000,0.0000000000
+"LFAKE1-00007","TFAKE1-00002","2026-07-07 10:00:00","trade","","currency","ZEUR","spot / main",1410.5000,3.6700,1703.7100

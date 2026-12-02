@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* node testusref.js — U.S.A.: reference cases computed BY HAND (independent of the engine), fictitious data only.
    Expected values below were worked out on paper from the IRS rules cited in docs/US-RULES.md (v2.50 section):
    basis = cost + acquisition fees; (d) = net proceeds (gross - selling costs) without a Form 1099-DA; crypto-to-crypto = disposal, fees allocated

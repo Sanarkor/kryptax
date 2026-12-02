@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Tests of the U.K. module v1 (fictitious data only; HMRC Cryptoassets Manual worked examples CRYPTO22251-22256). Run: node testuk.js */
 const fs = require('fs'), K = require('./uk-engine.js');
 let ok = 0, ko = 0;

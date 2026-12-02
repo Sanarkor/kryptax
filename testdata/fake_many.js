@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // Jeu FICTIF : 18 cessions, 5 actifs, échanges, revenus, frais — utilisé par test.js et testexport.js
 module.exports = function () {
   const T = [], A = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE'], D = (m, d, h) => Date.UTC(2026, m, d, h || 10);

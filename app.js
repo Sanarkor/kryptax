@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — interface. Tout est stocké dans localStorage, rien n'est envoyé. */
 (function () {
   'use strict';
@@ -27,7 +29,7 @@
     ['#privacy .pv-in > :nth-child(2)', 'Your files stay with you'], ['#privacy .pv-in > :nth-child(3)', 'Everything runs in your browser. No file, transaction or amount is sent to a Kryptax server: Kryptax has no server, it is a simple web page.'],
     ['#privacy .pv-in > :nth-child(4)', 'Crypto prices'], ['#privacy .pv-in > :nth-child(5)', 'To find the value of a crypto at a given date, your browser asks public price sources directly, with no account or key; to convert another currency into GBP (U.K. version), it asks Frankfurter for the European Central Bank reference rates; on the Canada page, it asks the Bank of Canada for its daily exchange rates. On the Australia page, it asks Frankfurter (ECB rates) only if you did not import the RBA exchange-rate file, which is read locally. Only the symbol or currency and the date or period are sent, never your amounts, quantities or name. Like any website, these services see your IP address.'],
     ['#privacy .pv-in > :nth-child(6)', 'Data kept in this browser'], ['#privacy .pv-in > :nth-child(7)', 'Your transactions, entries and prices already found are saved in this browser’s local storage, on this device only. The reset button erases everything.'],
-    ['#privacy .pv-in > :nth-child(8)', 'No account, no tracking'], ['#privacy .pv-in > :nth-child(9)', 'No account, no ads, no cookies, no trackers, no audience measurement.'],
+    ['#privacy .pv-in > :nth-child(8)', 'No account, no tracking'], ['#privacy .pv-in > :nth-child(9)', 'No account, no cookies, no trackers, no audience measurement. An ad may be shown during the calculation: it is built into the page (text and image hosted by Kryptax), skippable after a few seconds, with no cookies or trackers, and receives none of your data.'],
     ['#privacy .pv-in > :nth-child(10)', 'Responsibility'], ['#privacy .pv-in > :nth-child(11)', 'Kryptax is a free, source-available tool. It is not tax, financial or legal advice. You remain solely responsible for checking your data.'],
     ['#kofinote > h3', 'Donations'], ['#kofinote > p', 'A “Support Kryptax” button leads to Ko-fi (external site, opens in a new tab). A donation is a small thank-you given from the heart: it is free and voluntary, gives no right to any service or benefit, and because it is made of your own free will it cannot be refunded or cancelled. Kryptax sends no data to Ko-fi: only your browser opens the page, if you click.'],
     ['#privacy .pv-in > :nth-child(13)', 'Publisher and hosting'], ['#privacy .pv-in > :nth-child(14)', 'Publisher: Damien M. aka “Sanarkor”. Hosting: GitHub Pages (GitHub, Inc.).'],
@@ -69,7 +71,7 @@
       ['#privacy .pv-in > :nth-child(2)', 'Ihre Dateien bleiben bei Ihnen'], ['#privacy .pv-in > :nth-child(3)', 'Alles läuft in Ihrem Browser. Keine Datei, keine Transaktion und kein Betrag wird an einen Kryptax-Server gesendet: Kryptax hat keinen Server, es ist eine einfache Webseite.'],
       ['#privacy .pv-in > :nth-child(4)', 'Kryptokurse'], ['#privacy .pv-in > :nth-child(5)', 'Um den Wert einer Kryptowährung zu einem Datum zu finden, fragt Ihr Browser öffentliche Kursquellen direkt ab, ohne Konto oder Schlüssel; um eine andere Währung umzurechnen (zum Beispiel in EUR auf der Deutschland-Seite), fragt er Frankfurter nach den Referenzkursen der Europäischen Zentralbank; auf der Kanada-Seite fragt er die Bank of Canada nach ihren Tageskursen. Auf der Australien-Seite fragt er Frankfurter (EZB-Kurse) nur, wenn Sie die RBA-Kursdatei nicht importiert haben; diese wird lokal gelesen. Gesendet werden nur das Symbol oder die Währung und das Datum oder der Zeitraum, nie Ihre Beträge, Mengen oder Ihr Name. Wie jede Website sehen diese Dienste Ihre IP-Adresse.'],
       ['#privacy .pv-in > :nth-child(6)', 'In diesem Browser gespeicherte Daten'], ['#privacy .pv-in > :nth-child(7)', 'Ihre Transaktionen, Eingaben und bereits gefundenen Kurse werden im lokalen Speicher dieses Browsers gespeichert, nur auf diesem Gerät. Die Schaltfläche zum Zurücksetzen löscht alles.'],
-      ['#privacy .pv-in > :nth-child(8)', 'Kein Konto, kein Tracking'], ['#privacy .pv-in > :nth-child(9)', 'Kein Konto, keine Werbung, keine Cookies, keine Tracker, keine Reichweitenmessung.'],
+      ['#privacy .pv-in > :nth-child(8)', 'Kein Konto, kein Tracking'], ['#privacy .pv-in > :nth-child(9)', 'Kein Konto, keine Cookies, keine Tracker, keine Reichweitenmessung. Während der Berechnung kann eine Anzeige erscheinen: Sie ist in die Seite eingebaut (Text und Bild von Kryptax gehostet), nach wenigen Sekunden überspringbar, ohne Cookies oder Tracker, und erhält keine Ihrer Daten.'],
       ['#privacy .pv-in > :nth-child(10)', 'Verantwortung'], ['#privacy .pv-in > :nth-child(11)', 'Kryptax ist ein kostenloses Werkzeug mit verfügbarem Quellcode. Es ist keine Steuer-, Finanz- oder Rechtsberatung. Sie bleiben allein verantwortlich für die Prüfung Ihrer Daten.'],
       ['#kofinote > h3', 'Spenden'], ['#kofinote > p', 'Eine Schaltfläche „Kryptax unterstützen“ führt zu Ko-fi (externe Website, öffnet sich in einem neuen Tab). Eine Spende ist ein kleines Dankeschön von Herzen: sie ist kostenlos und freiwillig, begründet keinen Anspruch auf eine Leistung oder einen Vorteil und kann, da sie aus freiem Willen erfolgt, weder erstattet noch storniert werden. Kryptax sendet keine Daten an Ko-fi: nur Ihr Browser öffnet die Seite, wenn Sie klicken.'],
       ['#privacy .pv-in > :nth-child(13)', 'Herausgeber und Hosting'], ['#privacy .pv-in > :nth-child(14)', 'Herausgeber: Damien M. alias „Sanarkor“. Hosting: GitHub Pages (GitHub, Inc.).'],
@@ -569,6 +571,7 @@
   // Popup de fin de calcul réussi (une fois par calcul) : ✓, titre, bouton vers « 2. Résultat et export »
   let doneShown = false;
   function showDone() {
+    if (window.KxAd && KxAd.isOpen()) { KxAd.after(showDone); return; } // v2.79 : la fenêtre « formulaire généré » attend la fin de l'annonce
     const d = $('#donepop'); if (!d || d.open || doneShown) return;
     doneShown = true; d.showModal(); $('#donego').focus();
   }
@@ -818,13 +821,15 @@
     m.hidden = false;
   }
   /* Aperçu : pages rendues en images (pdf.js local, fonctionne sur iOS/Android), puis « Enregistrer le PDF ». */
-  let pvUrl = null, pvBlob = null, pvName = '';
+  let pvUrl = null, pvBlob = null, pvName = '', pvFull = false;
+  /* v2.76 : sélecteur de l'aperçu « Formulaire 2086 » / « Version complète (avec explications) » */
+  const pvMode = () => { const a = $('#pvsimple'), b = $('#pvfull'); if (!a || !b) return; a.classList.toggle('on', !pvFull); b.classList.toggle('on', pvFull); a.setAttribute('aria-pressed', String(!pvFull)); b.setAttribute('aria-pressed', String(pvFull)); };
   async function showPdf(blob, name) {
     const d = $('#pdfview'), box = $('#pvpages'); if (pvUrl) URL.revokeObjectURL(pvUrl);
     pvBlob = blob; pvName = name; pvUrl = URL.createObjectURL(typeof File === 'function' ? new File([blob], name, { type: 'application/pdf' }) : blob); $('#pvopen').href = pvUrl;
     // v2.44 : retour à l'aperçu intégré partout (comme avant v2.20) ; « Enregistrer le PDF » garde le nom kryptax-formulaire-2086-… (un onglet blob: perdait ce nom)
     box.innerHTML = '<p class="hint">Préparation de l’aperçu…</p>'; box.setAttribute('aria-busy', 'true');
-    if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('#pvsave').focus();
+    pvMode(); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('#pvsave').focus(); }
     try {
       if (!window.pdfjsLib && window.KxLib) await KxLib.load('pdfjs'); // v2.68
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
@@ -856,15 +861,16 @@
     if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|iPod/.test(navigator.userAgent)) { navigator.share({ files: [f], title: pvName }).catch(() => {}); return; } // iOS : « Enregistrer dans Fichiers »
     const a = document.createElement('a'); a.href = pvUrl; a.download = pvName; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); window.__kxPdfSaved = (window.__kxPdfSaved || 0) + 1;
   }
+  { const a = $('#pvsimple'), b = $('#pvfull'); if (a && b) { a.onclick = () => { if (pvFull) { pdfBusy = false; downloadPdf(false); } }; b.onclick = () => { if (!pvFull) { pdfBusy = false; downloadPdf(true); } }; } }
   { const d = $('#pdfview'); if (d) { $('#pvsave').onclick = savePdf; $('#pvclose').onclick = () => { if (d.close) d.close(); else d.removeAttribute('open'); const p = $('#pdfx'); if (p) p.focus(); }; } }
   // Seul point de génération du PDF : refuse s’il reste une erreur et ignore un double clic
-  function downloadPdf() {
+  function downloadPdf(full) { // v2.76 : full = version complète avec explications ; sinon formulaire 2086 seul
     const b = currentBlockers(); pdfState();
     if (b.length) { pdfRefused(b); return false; }
     if (!(window.jspdf && window.jspdf.jsPDF) && window.KxLib) { KxLib.load('jspdf').then(downloadPdf, () => { const m = $('#pdfmsg'); if (m) { m.textContent = 'Export impossible, réessayez.'; m.hidden = false; } }); return false; } // v2.68 : générateur PDF chargé au premier export
     if (pdfBusy) return false; pdfBusy = true; setTimeout(() => { pdfBusy = false; }, 1500);
-    const X = window.KryptaxExport, data = withPrec(X.exportData(lastY, lastS, summaryRows, txs, fyear));
-    try { showPdf(X.makePdf(window.jspdf.jsPDF, data, X.title(fyear)).output('blob'), X.pdfName(fyear, new Date())); window.__kxPdfCount = (window.__kxPdfCount || 0) + 1; return true; }
+    const X = window.KryptaxExport, data = withPrec(X.exportData(lastY, lastS, summaryRows, txs, fyear)); pvFull = !!full;
+    try { showPdf(X.makePdf(window.jspdf.jsPDF, data, X.title(fyear), undefined, { simple: !pvFull }).output('blob'), X.pdfName(fyear, new Date(), pvFull)); window.__kxPdfCount = (window.__kxPdfCount || 0) + 1; return true; }
     catch (err) { const m = $('#pdfmsg'); if (m) { m.textContent = 'Export impossible, réessayez.'; m.hidden = false; } return false; }
   }
   { const hb = $('#helpbtn'), hp = $('#helppanel'); if (hb && hp) hb.addEventListener('click', () => { const op = hp.hidden; hp.hidden = !op; hb.setAttribute('aria-expanded', String(op)); if (op) hp.scrollIntoView({ block: 'nearest' }); }); }

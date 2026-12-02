@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Tests of the U.S.A. module v1 (fictitious data only). Run: node testus.js */
 const fs = require('fs'), U = require('./us-engine.js');
 let ok = 0, ko = 0;

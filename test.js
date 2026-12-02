@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node test.js — vérifie le moteur avec l'exemple officiel de la notice 2086 (revenus 2025)
 const E = require('./engine.js'); let ok = true;
 const eq = (a, b, m) => { const p = Math.abs(a - b) < 1e-6; ok = ok && p; console.log((p ? 'OK  ' : 'ÉCHEC ') + m + ' : ' + a + ' (attendu ' + b + ')'); };
@@ -116,7 +118,7 @@ E.setSwapChoices({});
   const X = require('./export.js'), P = (a, ts) => ({ AAA: 100 })[a] || 100;
   eq(X.pdfName(2026, new Date(Date.UTC(2026, 9, 25, 18, 48))) === 'kryptax-formulaire-2086-2026-sur-2027-25-10-2026-19-48.pdf' ? 1 : 0, 1, 'Nom du PDF : année, déclaration, date/heure de Paris (hiver)');
   eq(X.pdfName(2025, new Date(Date.UTC(2026, 6, 3, 22, 5))) === 'kryptax-formulaire-2086-2025-sur-2026-04-07-2026-00-05.pdf' ? 1 : 0, 1, 'Nom du PDF : heure d’été de Paris, sans accents ni espaces');
-  eq(/X\.pdfName\(fyear, new Date\(\)\)/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) && !/kryptax-2086-/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) ? 1 : 0, 1, 'Nom du PDF appliqué partout (téléchargement, partage, ouverture)');
+  eq(/X\.pdfName\(fyear, new Date\(\)(, pvFull)?\)/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) && !/kryptax-2086-/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) ? 1 : 0, 1, 'Nom du PDF appliqué partout (téléchargement, partage, ouverture)');
   { const fs = require('fs'), AP = fs.readFileSync(__dirname + '/app.js', 'utf8'), CS = fs.readFileSync(__dirname + '/style.css', 'utf8'), R = (/\.usguide,\.halo\{[^}]*\}/.exec(CS) || [''])[0];
     eq(AP.includes('class="note total-global halo"><b>Total global') && /rgba\(34,211,238/.test(R) && /rgba\(250,204,21/.test(R) && /rgba\(249,115,22/.test(R) ? 1 : 0, 1, 'Halo du résultat France : même règle que le bloc U.S. (cyan, doré, orange)'); }
   { const AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8'), B = (/function cmpBlock\(Y\) \{[\s\S]*?\n  \}/.exec(AP) || [''])[0], TH = (B.match(/<th>[^<]*<\/th>/g) || []).join('|');
@@ -412,10 +414,13 @@ E.setSwapChoices({});
     eq(/#pdfx\.off\{/.test(C) && /aria-disabled/.test(A) ? 1 : 0, 1, 'PDF : bouton grisé + aria-disabled');
     }
   { const pv = (require('fs').readFileSync(__dirname + '/index.html', 'utf8').match(/<dialog id="privacy"[\s\S]*?<\/dialog>/) || [''])[0];
-    eq(!/<h3>Publicit|pub vidéo|régie|fictive/i.test(pv) && /pas de publicité/.test(pv) && !new RegExp(['rev', 'olut'].join(''), 'i').test(pv) ? 1 : 0, 1, 'Vie privée : aucune publicité, décrit honnêtement'); }
+    eq(!/pub vidéo|régie|fictive/i.test(pv) && !/pas de publicité/.test(pv) && /annonce peut s'afficher pendant le calcul/.test(pv) && /sans cookie ni traceur/.test(pv) && /ne reçoit aucune de vos données/.test(pv) && !new RegExp(['rev', 'olut'].join(''), 'i').test(pv) ? 1 : 0, 1, 'Vie privée : annonce intégrée décrite honnêtement (v2.79 : sans cookie, sans traceur, aucune donnée)'); }
   { const ih = require('fs').readFileSync(__dirname + '/index.html', 'utf8'), C = require('fs').readFileSync(__dirname + '/style.css', 'utf8'), AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8');
-    eq(!/adslot|adrail|adimg|adhit|admsg|adrimg|emplacement réservé/.test(ih + C) && !/CHOC|Barthyl/.test(ih + AP) ? 1 : 0, 1, 'Pub : plus aucun encart (latéraux, bas, mobile), ni CSS associé');
-    eq(!/ad\.js|adgate|av-slide|av-skip|KryptaxAd|adDone|adSeen|openAdGate|Passer la pub|Espace publicitaire|Votre annonce ici/.test(ih + C + AP) && !require('fs').existsSync(__dirname + '/ad.js') && /header,main\{max-width:768px;/.test(C) ? 1 : 0, 1, 'Pub : aucune publicité (ni vidéo, ni ad.js, ni CSS/JS associé)'); }
+    eq(!/adslot|adrail|adimg|adhit|admsg|adrimg|emplacement réservé/.test(ih + C) && !/CHOC|Barthyl/.test(ih + AP) ? 1 : 0, 1, 'Pub : aucun encart permanent (latéraux, bas, mobile)');
+    { const AD = require('fs').readFileSync(__dirname + '/ads.js', 'utf8'), K = require('./ads.js');
+      eq(/<script src="ads\.js\?v=/.test(ih) && !/<script[^>]+src="https?:/.test(ih) && !/fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|indexedDB|createElement\('script'\)/.test(AD) ? 1 : 0, 1, 'Pub v2.79 : annonce intégrée, aucun script externe, aucune requête, aucun cookie ni stockage');
+      eq(K.SKIP_AFTER === 5 && K.MIN_GAP_MS >= 600000 && ['fr', 'en', 'de'].every(l => K.ADS[l] && K.ADS[l].label && K.ADS[l].skip && /rel="sponsored noopener noreferrer"/.test(AD)) && Object.keys(K.TRIGGERS).length === 6 ? 1 : 0, 1, 'Pub v2.79 : ignorable après 5 s, au plus toutes les 10 min, FR/EN/DE, lien « sponsored », 6 pays');
+      eq(/if \(window\.KxAd && KxAd\.isOpen\(\)\) \{ KxAd\.after\(showDone\); return; \}/.test(AP) ? 1 : 0, 1, 'Pub v2.79 : la fenêtre « formulaire généré » attend la fin de l’annonce'); } }
   { const ih = require('fs').readFileSync(__dirname + '/index.html', 'utf8'); eq(/<footer><span class="law">Art\. 150 VH bis CGI[^<]*art\. 200 C CGI[^<]*<\/span>(<span class="law uslaw" lang="en" hidden>Sources: [^<]*<\/span>)?(<span class="law uklaw" lang="en" hidden>Sources: [^<]*<\/span>)?(<span class="law delaw" lang="en" hidden>Sources: [^<]*<\/span>)?(<span class="law calaw" lang="fr" hidden>Sources : [^<]*<\/span>)?(<span class="law aulaw" lang="en" hidden>Sources: [^<]*<\/span>)?(<span class="disclaim">[^<]*<\/span>)?<\/footer>/.test(ih) && !(/code ouvert/i.test(ih.match(/<footer>[\s\S]*<\/footer>/)[0]) || new RegExp(['rev', 'olut'].join(''), 'i').test(ih.match(/<footer>[\s\S]*<\/footer>/)[0])) ? 1 : 0, 1, 'Pied de page : articles de loi (150 VH bis, 200 C)'); }
   { // Fuseaux (données fictives) : relevés en UTC, affichage et année fiscale en heure de Paris
     const u = (s, tz) => E.parseDate(s, 'DMY', tz);
