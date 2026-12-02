@@ -62,6 +62,8 @@ jobs:
         run: npm install --no-save --no-audit --no-fund --prefix /tmp/jd jsdom@29.1.1
       - name: Ne rien mémoriser (testprivacy.js, jsdom)
         run: JSDOM_PATH=/tmp/jd/node_modules/jsdom node testprivacy.js > out-privacy.txt; s=$?; cat out-privacy.txt; ! grep -q "ÉCHEC" out-privacy.txt && exit $s
+      - name: Anonymisation « Aidez-moi à améliorer Kryptax » (testhelp.js)
+        run: node testhelp.js > out-help.txt; s=$?; cat out-help.txt; ! grep -q "ÉCHEC" out-help.txt && exit $s
       - name: Scénarios de référence fictifs (testscenarios.mjs)
         run: node testscenarios.mjs > out-scen.txt; s=$?; cat out-scen.txt; ! grep -q "ÉCHEC" out-scen.txt && exit $s
       - name: Champs obligatoires AU / US (testreq.js, jsdom)
