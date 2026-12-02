@@ -175,8 +175,9 @@
   const FIELDS = { date: ['date', 'completed date', 'started date', 'time', 'horodatage'], type: ['type', 'transaction type', 'opération'], asset: ['symbol', 'currency', 'asset', 'coin', 'crypto', 'devise', 'actif'], qty: ['quantity', 'amount', 'quantité', 'montant crypto', 'qty'], price: ['price', 'prix', 'rate', 'cours'], eur: ['value', 'fiat amount (inc. fees)', 'fiat amount', 'valeur', 'total', 'montant €'], fee: ['fees', 'fee', 'frais'], ref: ['order id', 'trade id', 'id ordre'], desc: ['description', 'product', 'notes'] };
   const LABELS = { date: 'Date', type: 'Type', asset: 'Crypto', qty: 'Quantité', price: 'Prix unitaire €', eur: 'Valeur / montant €', fee: 'Frais €', ref: 'Identifiant d’ordre (optionnel : relie vente et achat d’un échange)', desc: 'Description (aide au type)' };
   const guessMap = KF.guessMap;
-  let holders = JSON.parse(localStorage.getItem('kryptax.holders') || '{}'), holdInfo = '';
-  const saveHolders = () => localStorage.setItem('kryptax.holders', JSON.stringify(holders));
+  /* v2.71 : le nom du titulaire n'est JAMAIS enregistré dans le navigateur : mémoire vive seulement, pour vérifier pendant la session
+     que tous les fichiers importés appartiennent à la même personne. Une ancienne valeur (versions ≤ 2.70) est effacée au chargement. */
+  let holders = {}, holdInfo = ''; try { localStorage.removeItem('kryptax.holders'); } catch (e) {}
   /* « Pourquoi Kryptax ? » : <dialog> modal natif (Échap, focus gardé dans la fenêtre), fermeture par la croix ou un clic hors du cadre */
   { const d = $('#why'), o = $('#whyopen'), x = $('#whyclose');
     if (d && o && x) {
@@ -238,7 +239,7 @@
     { const B = KF.binancePdfRows && KF.binancePdfRows(lines); if (B) { showMapping(file.name, B, false); if (B.info.unread) showErr(file.name + ' : ' + B.info.unread + ' ligne(s) d’opération du PDF Binance non lue(s), à vérifier.', true); return; } } // v2.42 : relevé PDF Binance « Transaction History » = même lecture que le CSV
     const r = KP.parsePdfLines(lines);
     if (!r.rows.length && !r.fiat.length && !r.rows2.length) return showErr(file.name + ' : aucune opération crypto trouvée dans ce PDF.' + (r.amb.length ? ' ' + r.amb.length + ' ligne(s) ambiguë(s) non importée(s) : ' + r.amb.map(a => a.why).join(' ; ') + '.' : ''));
-    holders[file.name] = KP.holderFromLines(lines); saveHolders();
+    holders[file.name] = KP.holderFromLines(lines);
     const res = KP.importRows(r.rows, { asset: 0, type: 1, qty: 2, price: 3, eur: 4, fee: 5, date: 6 }, KPF.importOpts('revolut-releve', { source: file.name }), uid);
     if (r.fiat.length) E.markStatementLegs(res.txs, r.fiat.join('\n')); // v2.65 : journal en devises du relevé -> preuve d'échange sans jambe fiat
     txs = txs.concat(res.txs);
@@ -264,7 +265,7 @@
     if (fmt) {
       const res = KF.parse(rows, fmt, { source: name }, uid);
       if (!res.txs.length) return showErr(name + ' : ' + fmt.label + ' reconnu, mais aucune opération crypto lisible.');
-      holders[name] = KP.holderFromRows(rows); saveHolders(); txs = txs.concat(res.txs); E.detectSwaps(txs);
+      holders[name] = KP.holderFromRows(rows); txs = txs.concat(res.txs); E.detectSwaps(txs);
       save(); renderTx(); autoRun();
       if (res.tzNote) { holdInfo = name + ' : ' + res.tzNote + '.'; renderFiles(); } // v2.40 : fuseau fixe lu dans le fichier (ou absent : à vérifier)
       if (res.bad.length) showErr(res.bad.length + ' ligne' + (res.bad.length > 1 ? 's' : '') + ' de ' + name + ' non lue' + (res.bad.length > 1 ? 's' : '') + ' (type d’opération inconnu ou valeur manquante) : vérifiez ce fichier.');
@@ -276,7 +277,7 @@
         for (const x of sec) { const mp = Object.assign({}, x.map), o = { source: name, strict: true, head: x.head, line0: x.line0, xlsx: isXlsx, tz: 'UTC', platform: 'Relevé', cur: KF.headCur(x.head[mp.eur != null ? mp.eur : mp.price]) }; delete mp.cur; if (mp.fee != null) o.feeInKind = false;
           const res = KP.importRows(x.rows, mp, o, uid); if (res.fatal) return showErr(name + ' : fichier refusé, ' + res.fatal + '.'); all = all.concat(res.txs); if (res.bad.length) bad.push(KP.badSummary(res, x.line0)); }
         if (!all.length) return showErr(name + ' : aucune opération lisible. ' + bad.join(' '));
-        holders[name] = KP.holderFromRows(rows); saveHolders(); txs = txs.concat(all); E.detectSwaps(txs); save(); renderTx(); autoRun();
+        holders[name] = KP.holderFromRows(rows); txs = txs.concat(all); E.detectSwaps(txs); save(); renderTx(); autoRun();
         if (bad.length) setTimeout(() => showErr(name + ' (' + sec.length + ' tableaux lus, heures en UTC) : ' + bad.join(' ') + ' Corrigez ces lignes ou saisissez-les à la main.'), 0);
         return;
       } }
@@ -308,7 +309,7 @@
       const res = KP.importRows(rows.slice(1), mp, o, uid);
       if (res.fatal) { box.remove(); return showErr(name + ' : fichier refusé, ' + res.fatal + '. Corrigez les colonnes puis réimportez.'); }
       if (!res.txs.length) { box.remove(); return showErr(name + ' : aucune opération lisible. ' + KP.badSummary(res, hi0 + 2)); }
-      holders[name] = KP.holderFromRows(rows); saveHolders(); txs = txs.concat(res.txs); const nsw = E.detectSwaps(txs).length;
+      holders[name] = KP.holderFromRows(rows); txs = txs.concat(res.txs); const nsw = E.detectSwaps(txs).length;
       save(); box.remove(); renderTx(); autoRun();
       const sus = res.txs.filter(t => t.qtyStatus !== 'ok').length, usd = res.txs.filter(t => t.fxPending).length;
       if (res.bad.length) showErr(name + ' : ' + KP.badSummary(res, hi0 + 2) + ' Corrigez ces lignes ou saisissez-les à la main.');
@@ -452,7 +453,7 @@
   }
   function renderFiles() {
     const L = KP.fileList(txs), box = $('#flist'); if (!box) return;
-    for (const k in holders) if (!L.some(f => f.name === k)) { delete holders[k]; saveHolders(); }
+    for (const k in holders) if (!L.some(f => f.name === k)) { delete holders[k]; }
     const H = KP.checkHolders(holders, L.map(f => f.name)), hm = $('#holdmsg');
     if (hm) {
       const msg = H.status === 'conflict' ? `<div class="note warn">Ces relevés ne semblent pas appartenir à la même personne (${esc(H.a)} ≠ ${esc(H.b)}). Retirez le fichier concerné.</div>` : H.status === 'ok' ? `<div class="note ok">✅ Même titulaire sur les ${H.n} fichiers</div>` : '';

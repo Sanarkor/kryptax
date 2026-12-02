@@ -51,5 +51,16 @@ const act = async b => { // actions qui écrivent normalement : choix d'échange
     for (const id of ['regfr', 'regus', 'reguk', 'regau', 'regde', 'regca']) { b.d.getElementById(id).click(); await wait(30); out[id] = b.d.documentElement.lang + ':' + lab(); }
     chk(/^fr:Ne rien mémoriser \| Effacer mes données$/.test(out.regfr) && /^en:Don’t remember anything \| Clear my data$/.test(out.regus) && /^en:/.test(out.reguk) && /^en:/.test(out.regau) && /^de:Nichts speichern \| Meine Daten löschen$/.test(out.regde) && /^fr:Ne rien/.test(out.regca), '6 pays : libellés FR / EN / DE [' + Object.values(out).join(' ; ') + ']');
     b.d.documentElement.lang = 'en'; await wait(30); chk(/Clear my data/.test(lab()), 'Bascule de langue : libellés mis à jour'); }
+  // v2.71 : le nom du titulaire n'est JAMAIS enregistré (nom FICTIF « Camille Exemple »)
+  { const b = boot({ 'kryptax.holders': JSON.stringify({ 'vieux.csv': 'Camille Exemple' }) }); await wait(500);
+    chk(b.real.getItem('kryptax.holders') === null, 'Titulaire : une ancienne valeur enregistrée (≤ v2.70) est effacée au chargement');
+    const csv = 'Titulaire;Date;Type;Crypto;Quantité;Montant EUR\nCamille Exemple;10/01/2026 10:00;Achat;BTC;0,01;600,00\nCamille Exemple;20/06/2026 10:00;Vente;BTC;0,01;700,00\n';
+    const inp = b.d.getElementById('files'), f = new b.w.File([csv], 'releve_test.csv', { type: 'text/csv' });
+    Object.defineProperty(inp, 'files', { value: [f], configurable: true }); inp.dispatchEvent(new b.w.Event('change', { bubbles: true })); await wait(400);
+    const go = b.d.querySelector('#mapping button.go'); if (go) go.click(); await wait(600);
+    const all = b.snap(), imported = (b.real.getItem('kryptax.tx') || '').includes('releve_test.csv');
+    chk(imported && !/Camille|Exemple/i.test(all), 'Titulaire : après import d’un fichier qui contient un nom, rien du nom dans le localStorage (import ' + (imported ? 'fait' : 'NON fait') + ')');
+    chk(!/Camille|Exemple/i.test(JSON.stringify(Object.fromEntries(Object.keys(b.realS).map(k => [k, b.realS.getItem(k)])))), 'Titulaire : rien du nom dans le sessionStorage'); }
+  { const AP = fs.readFileSync(R + 'app.js', 'utf8'); chk(!/setItem\(\s*'kryptax\.holders'/.test(AP) && !/JSON\.stringify\(holders\)/.test(AP) && /removeItem\('kryptax\.holders'\)/.test(AP), 'Titulaire : app.js n’écrit jamais « kryptax.holders » et efface l’ancienne clé'); }
   console.log(ok ? 'testprivacy : tout est OK (' + n + ')' : 'testprivacy : ÉCHEC'); process.exit(ok ? 0 : 1);
 })();
