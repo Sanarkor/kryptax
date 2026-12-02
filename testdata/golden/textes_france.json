@@ -2,7 +2,6 @@
  "Kryptax — Formulaire 2086 pour la fiscalité française",
  "Kry",
  "ptax",
- "Made by Damien K. Metzler &amp; Grok Bot",
  "France",
  "France",
  "U.S.A.",
@@ -110,7 +109,11 @@
  "Kryptax reste gratuit. Si tu fais un don, c’est un simple coup de pouce volontaire, sans contrepartie, et sans remboursement ni rétractation possible.",
  "☕ Faire un don sur Ko-fi",
  "Fermer",
- "Mentions légales et vie privée",
+ "© 2026 Damien K. Metzler · Tous droits réservés",
+ "·",
+ "Mentions légales",
+ "·",
+ "Contact",
  "✕",
  "Formulaire 2086 généré avec succès",
  "Votre formulaire est prêt.",
@@ -139,6 +142,6 @@
  "Éditeur et hébergement",
  "Éditeur : Damien M. alias « Sanarkor ». Hébergement : GitHub Pages (GitHub, Inc.).",
  "Aider à améliorer Kryptax (facultatif)",
- "Le bouton « Aidez-moi à améliorer Kryptax » permet, si vous le souhaitez, d’anonymiser un relevé dans votre navigateur puis de me l’envoyer vous-même par e-mail (sanarkor.app@gmail.com). Rien n’est envoyé automatiquement. Le fichier reçu sert uniquement à améliorer la lecture des relevés et les calculs, n’est jamais publié ni partagé, et est supprimé sur simple demande à la même adresse.",
+ "Le bouton « Aidez-moi à améliorer Kryptax » permet, si vous le souhaitez, d’anonymiser un relevé dans votre navigateur puis de me l’envoyer vous-même par e-mail (sanarkor.app@gmail.com). Rien n’est envoyé automatiquement. Le fichier reçu sert uniquement à améliorer la lecture des relevés et les calculs, n’est jamais publié ni partagé, et je le supprime de mes appareils, même anonymisé, dès que je l’ai testé, ainsi qu’à tout moment sur simple demande à la même adresse.",
  "Fermer"
 ]
