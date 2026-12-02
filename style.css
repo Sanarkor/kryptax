@@ -580,3 +580,16 @@ select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:
 .pvw-mode button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:.35em .9em;font-weight:600;white-space:nowrap}
 .pvw-mode button.on{background:linear-gradient(135deg,#22d3ee,#10b981);color:#04131c}
 @media (max-width:560px){.pvw-head{flex-wrap:wrap}.pvw-mode{order:3;margin:6px 0 0;width:100%}.pvw-mode button{flex:1;white-space:normal;font-size:.78rem}}
+
+/* v2.77 visite guidée sur PC : projecteur sur l'élément de l'étape + bulle d'explication */
+.kxtour{position:fixed;inset:0;z-index:9999}
+.kxtour.kxtour-dim{background:rgba(3,7,18,.62)}
+.kxtour-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(3,7,18,.62),0 0 0 3px #22d3ee,0 0 24px 6px rgba(34,211,238,.45);transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.kxtour-pop{position:fixed;box-sizing:border-box;padding:16px 18px 14px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid rgba(34,211,238,.45);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.kxtour-top{display:flex;align-items:center;gap:10px}.kxtour-top .kxt-n{flex:1;margin:0}
+.kxtour-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:1.3rem;background:radial-gradient(circle at 30% 30%,rgba(34,211,238,.28),rgba(16,185,129,.12));box-shadow:0 0 0 1px rgba(34,211,238,.35)}
+.kxtour-pop .kxt-h{margin:10px 0 6px;font-size:1.12rem}.kxtour-pop .kxt-p{margin:0;max-width:none;line-height:1.55;font-size:.95em}
+.kxtour-pop .kxt-tip{margin:10px 0 0;max-width:none}.kxtour-pop .kxt-dots{padding:12px 0 0;justify-content:flex-start}
+.kxtour-pop .kxt-foot{padding:12px 0 0}.kxtour-pop .kxt-foot .btn{min-width:130px}
+@media (prefers-reduced-motion:reduce){.kxtour-spot{transition:none}}
+@media print{.kxtour{display:none!important}}
