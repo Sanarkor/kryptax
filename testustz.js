@@ -23,8 +23,8 @@ const L = '2024-06-01 22:00,Buy,SOL,1,100,0\n2025-06-02 10:00,Sell,SOL,1,150,0\n
 eq([rows(L, NY, NY)[0].slice(0, 3), rows(L, NY, 'UTC')[0].slice(0, 3)], [['2024-06-01', '2025-06-02', 'long'], ['2024-06-02', '2025-06-02', 'short']], 'Anniversary depends on the tax zone: Eastern = long (day after the anniversary), UTC = short (same day)');
 // 5) Daylight saving: bought 03/09/2024 23:30 EST, sold 03/09/2025 23:30 EST and 03/10/2025 00:30 EDT
 eq([rows('2024-03-09 23:30,Buy,ADA,2,10,0\n2025-03-09 23:30,Sell,ADA,1,8,0\n2025-03-10 00:30,Sell,ADA,1,8,0\n', NY, NY).map(r => r[2])], [['short', 'long']], 'DST change: same date = short, next day = long');
-// 6) Leap day (convention: anniversary of 02/29 = 03/01)
-eq(rows('2024-02-29 12:00,Buy,DOT,2,10,0\n2025-03-01 12:00,Sell,DOT,1,8,0\n2025-03-02 12:00,Sell,DOT,1,8,0\n', NY, NY).map(r => r[2]), ['short', 'long'], 'Leap day 02/29/2024: sold 03/01/2025 short, 03/02/2025 long (to verify)');
+// 6) Leap day (v2.71, Rev. Rul. 66-7: anniversary of 02/29 = 02/28, last day of February)
+eq(rows('2024-02-29 12:00,Buy,DOT,2,10,0\n2025-03-01 12:00,Sell,DOT,1,8,0\n2025-03-02 12:00,Sell,DOT,1,8,0\n', NY, NY).map(r => r[2]), ['long', 'long'], 'Leap day 02/29/2024: sold 03/01/2025 long (Rev. Rul. 66-7: last day of the month, 1st day of the 13th month), 03/02/2025 long');
 // 7) Date-only rows are calendar days: never shifted, whatever the zones
 eq([rows('2025-01-02,Buy,BTC,1,100,0\n2025-12-31,Sell,BTC,1,150,0\n', 'UTC', NY), rows('2025-01-02,Buy,BTC,1,100,0\n2025-12-31,Sell,BTC,1,150,0\n', NY, 'Pacific/Honolulu')], [[['2025-01-02', '2025-12-31', 'short', 2025]], [['2025-01-02', '2025-12-31', 'short', 2025]]], 'Date without time: stays 12/31/2025 (no move to 12/30)');
 // 8) Amounts never change with the zone

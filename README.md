@@ -13,6 +13,8 @@ Aide au calcul des plus-values crypto, **100 % dans le navigateur**. Le pays se 
 
 En bêta, les modes sont moins testés que la version française et chaque chiffre doit être vérifié (un bandeau « Bêta » le rappelle).
 
+Chaque page a un bouton **« Voir le tuto »** (« See the tutorial », « Tutorial ansehen » selon la langue) : un tutoriel en 6 étapes, de l'export des relevés au téléchargement du résultat (`tuto.js`). Les réglages qui changent le montant sont **obligatoires** avant le calcul : la résidence fiscale en Australie (réduction de 50 %) et le filing status aux U.S.A. (perte déductible).
+
 En ligne : https://sanarkor.github.io/kryptax/
 
 > ⚠️ **Kryptax est un outil gratuit, à code source disponible, d'aide au calcul. Il ne constitue en aucun cas, dans aucun pays, un conseil fiscal, financier ou juridique officiel. L'utilisateur demeure seul responsable de la vérification de ses données et de sa déclaration auprès de l'administration fiscale.**
@@ -61,9 +63,10 @@ Les conventions propres à chaque plateforme (formats d'import, frais, règles v
 ## Confidentialité et stockage local
 Rien n'est envoyé. Par défaut, le navigateur **conserve en localStorage, sans limite de durée** les données qui évitent de tout réimporter :
 - transactions, saisies, choix d'échanges, soldes et états (`kryptax.*`) ;
-- **le nom du titulaire** lu dans les relevés (`kryptax.holders`) ;
 - le cache des cours ;
 - les préférences : pays, langue, thème (`kx-*`).
+
+**Le nom du titulaire lu dans les relevés n'est jamais enregistré** (v2.71) : il reste en mémoire pendant la session, seulement pour vérifier que tous les fichiers importés appartiennent à la même personne. Une ancienne valeur enregistrée par une version précédente est effacée au chargement de la page.
 
 En haut de page, dans les 6 pays (FR / EN / DE) :
 - **« Ne rien mémoriser »** : pendant la session, rien n'est écrit dans localStorage, sessionStorage ou IndexedDB. Tout reste en mémoire vive et disparaît à la fermeture de la page. Seule la préférence elle-même (`kx-nostore`) est enregistrée. À l'activation, Kryptax propose d'effacer ce qui est déjà stocké (confirmation demandée).

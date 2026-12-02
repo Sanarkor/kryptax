@@ -67,7 +67,7 @@ State taxes are not included.
 - **Specific identification and several wallets.** The rules are Treas. Reg. 1.1012-1(j), Rev. Proc. 2024-28 (wallet-by-wallet basis from Jan. 1, 2025) and Notice 2026-20 (books-and-records identification for broker-held units, through Dec. 31, 2026). Kryptax applies them per wallet (v1.2) with the lot methods above (v1.3).
 - **Form 1099-DA.** If you received one, use its proceeds and basis, plus adjustments in columns (f) and (g) (codes B, E, and so on). v1 does not read 1099-DA, so the box letter is only a hint.
 - **Fees on crypto-to-crypto exchanges.** These are digital asset transaction costs (Treas. Reg. 1.1001-7). v1 subtracts them from proceeds; check the exact allocation.
-- **Leap days.** For an acquisition on Feb 29, the anniversary is computed as Mar 1.
+- **Leap days (v2.71).** For an acquisition on Feb 29, the anniversary is Feb 28 of the next year (last day of February): a sale on Mar 1 is long term. Rev. Rul. 66-7: an asset acquired on the last day of a calendar month, whatever the number of days in that month, is held long enough from the first day of the 13th following month (the ruling states the rule for 6 months; Kryptax applies the same reading to the 1-year threshold). Before v2.71, the anniversary was Mar 1 and a Mar 1 sale was short term.
 - **Other limits.** Capital loss limits, carryovers, tax rates, NIIT and state taxes are not computed.
 
 ## Missing purchases entered by the user (v1.9)

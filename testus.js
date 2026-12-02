@@ -10,6 +10,7 @@ const run = csv => U.compute(U.fromCSVText(csv).txs);
 eq(U.isLong(D('2024-01-10'), D('2025-01-10')), false, 'exactly 1 year = short term');
 eq(U.isLong(D('2024-01-10'), D('2025-01-11')), true, '1 year + 1 day = long term');
 eq(U.isLong(D('2024-02-29'), D('2025-03-02')), true, 'leap day acquisition, sold 03/02 next year = long');
+eq([U.isLong(D('2024-02-29'), D('2025-02-28')), U.isLong(D('2024-02-29'), D('2025-03-01')), U.isLong(D('2025-02-28'), D('2026-02-28')), U.isLong(D('2025-02-28'), D('2026-03-01')), U.isLong(D('2024-04-30'), D('2025-04-30')), U.isLong(D('2024-04-30'), D('2025-05-01')), U.isLong(D('2023-02-28'), D('2024-02-29'))].join(), 'false,true,false,true,false,true,true', 'Rev. Rul. 66-7 : last day of a month (Feb 29, Feb 28, Apr 30) -> long term from the 1st day of the 13th month; Feb 28 2023 -> Feb 29 2024 = long');
 
 const r = run(fs.readFileSync(__dirname + '/testdata/us/us_fictif.csv'));
 const by = l => r.rows.filter(x => x.line === l);

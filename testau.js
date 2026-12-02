@@ -25,10 +25,10 @@ const SYD = 'Australia/Sydney', run = (rows, o) => A.compute(A.fromCSVText(csv(r
     const r2 = run([['2025-07-01', 'Buy', 'AAA', 2, 2000, 0], ['2025-07-10', 'Sell', 'AAA', 1, 2000, 0], ['2025-07-11', 'Buy', 'BBB', 1, 6000, 0], ['2025-08-11', 'Sell', 'BBB', 1, 1000, 0]]), Y2 = A.yearSummary(r2, 2025, { resident: 'yes', prior: 2000 });
     eq([Y2.grossGains, Y2.losses, Y2.net, Y2.carryForward], [1000, 5000, 0, 6000], 'Losses larger than gains: net 0, 6,000 to carry forward (4,000 current + 2,000 prior)');
     const inv = A.inventory(r, 2025); eq(inv.map(x => [x.asset, x.qty, x.cost, x.parcels]), [['BTC', 0.5, 45000, 1], ['ETH', 6, 30000, 1]], 'Holdings at 30 June 2026: 0.5 BTC (45,000), 6 ETH (30,000)'); }
-  // 2) 12 months excluding both days (ATO): bought 1 Jul 2024 -> sold 1 Jul 2025 NOT eligible, 2 Jul 2025 eligible. Bought 29 Feb 2024 -> 1 Mar 2025 not, 2 Mar 2025 eligible.
+  // 2) 12 months excluding both days (ATO): bought 1 Jul 2024 -> sold 1 Jul 2025 NOT eligible, 2 Jul 2025 eligible. Bought 29 Feb 2024 -> 28 Feb 2025 not, 1 Mar 2025 eligible (v2.72: anniversary 28 Feb).
   { const D = s => Date.parse(s + 'T00:00:00Z') / 864e5;
-    eq([A.held12(D('2024-07-01'), D('2025-07-01')), A.held12(D('2024-07-01'), D('2025-07-02')), A.held12(D('2024-02-29'), D('2025-03-01')), A.held12(D('2024-02-29'), D('2025-03-02')), A.held12(D('2023-03-01'), D('2024-03-01')), A.held12(D('2023-03-01'), D('2024-03-02'))],
-      [false, true, false, true, false, true], '12 months: day after the anniversary; 29 Feb anniversary = 1 Mar; leap year 2024 handled');
+    eq([A.held12(D('2024-07-01'), D('2025-07-01')), A.held12(D('2024-07-01'), D('2025-07-02')), A.held12(D('2024-02-29'), D('2025-02-28')), A.held12(D('2024-02-29'), D('2025-03-01')), A.held12(D('2023-03-01'), D('2024-03-01')), A.held12(D('2023-03-01'), D('2024-03-02'))],
+      [false, true, false, true, false, true], '12 months: day after the anniversary; 29 Feb anniversary = 28 Feb (v2.72); leap year 2024 handled');
     const r = run([['2024-07-01', 'Buy', 'X', 2, 200, 0], ['2025-07-01', 'Sell', 'X', 1, 300, 0], ['2025-07-02', 'Sell', 'X', 1, 300, 0]]);
     eq(r.parcels.map(p => [p.gain, p.discount, p.fy]), [[200, false, 2025], [200, true, 2025]], 'Date-only rows: sold on the anniversary = no discount; the day after = discount'); }
   // 3) Income-year boundary 30 June / 1 July by tax zone (explicit UTC instants). 2025-06-30T14:30Z: Sydney/Melbourne/Brisbane/Hobart 00:30 1 Jul (UTC+10) -> 2025-26;

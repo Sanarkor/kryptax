@@ -221,7 +221,9 @@
   const LAST_FY = 2026; // 2026-27 is the last income year computed: the CGT reform (Act No. 49 of 2026) applies to CGT events from 1 July 2027 and is not implemented.
   /* 12 months "excluding the day of acquisition and the day of the CGT event" (ATO): eligible when the event day is at least the day AFTER the first anniversary.
      Anniversary of 29 February = 1 March of the next year (conservative: one day later than 28 February). */
-  const anniv = day => { const d = new Date(day * DAY), y = d.getUTCFullYear() + 1, m = d.getUTCMonth(), dd = d.getUTCDate(); return (m === 1 && dd === 29 ? Date.UTC(y, 2, 1) : Date.UTC(y, m, dd)) / DAY; };
+  /* v2.72 : anniversary of 29 Feb = 28 Feb (last day of February), never 1 Mar: the 12 months that start on 1 Mar end on 28 Feb
+     (a period of months that starts on a day missing from the final month ends on that month's last day). A CGT event on 1 Mar is eligible. */
+  const anniv = day => { const d = new Date(day * DAY), y = d.getUTCFullYear() + 1, m = d.getUTCMonth(), dd = d.getUTCDate(); return Math.min(Date.UTC(y, m, dd), Date.UTC(y, m + 1, 0)) / DAY; };
   const held12 = (acqDay, evDay) => acqDay != null && evDay >= anniv(acqDay) + 1;
   const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
   const EPS = 1e-12;
@@ -447,6 +449,12 @@
     inp.multiple = true; const files = [], flist = doc.createElement('ul'), vbtn = doc.createElement('button'), fmsg = doc.createElement('div');
     flist.className = 'flist'; flist.id = 'auflist'; flist.hidden = true; vbtn.type = 'button'; vbtn.className = 'btn validate'; vbtn.id = 'auvalidate'; vbtn.textContent = 'Confirm imports'; vbtn.disabled = true; fmsg.id = 'aufmsg';
     if (zone) { zone.appendChild(flist); zone.appendChild(vbtn); zone.appendChild(fmsg); }
+    /* v2.74 : tax residency REQUIRED before computing (it decides the 50% CGT discount): the button stays disabled until it is chosen. */
+    { const req = doc.createElement('p'); req.className = 'warn kxreq'; req.id = 'aureq'; req.hidden = true; req.textContent = 'Required before confirming: choose your tax residency in the options above (it decides the 50% CGT discount).';
+      vbtn.insertAdjacentElement('afterend', req); const D = Object.getOwnPropertyDescriptor((doc.defaultView || root).HTMLButtonElement.prototype, 'disabled'); let want = true;
+      const upd = () => { const miss = !(resSel && resSel.value); D.set.call(vbtn, want || miss); req.hidden = !(miss && files.length); if (resSel) { resSel.classList.toggle('kxmissing', miss); resSel.setAttribute('aria-required', 'true'); } };
+      Object.defineProperty(vbtn, 'disabled', { configurable: true, get: () => D.get.call(vbtn), set: v => { want = !!v; upd(); } }); vbtn.__req = upd; upd();
+      if (resSel) resSel.addEventListener('change', upd); }
     const drawFiles = () => { flist.innerHTML = files.map((x, i) => `<li><span>${esc(x.name)} (${x.rba ? 'RBA exchange rates ' + x.rba.from + ' to ' + x.rba.to : x.p.txs.length + ' line' + (x.p.txs.length > 1 ? 's' : '')})</span> <button type="button" class="small ghost" data-rmi="${i}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join(''); flist.hidden = !files.length; };
     const drawNotes = () => { fmsg.innerHTML = notes0.join(''); };
     const dirtyFiles = () => { drawFiles(); vbtn.disabled = !files.some(x => !x.rba); cur = full = null; year = null; stale = false; dupNote = 0; out.innerHTML = ''; };
