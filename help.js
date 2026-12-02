@@ -16,6 +16,7 @@
       dl: 'Télécharger le fichier anonymisé', consent: 'J’ai relu le fichier anonymisé et je l’envoie de mon plein gré, sans obligation.',
       s3: '3. Envoyez-le par e-mail', mail: 'Préparer l’e-mail', mailh: 'Votre messagerie s’ouvre avec un message pré-rempli : joignez le fichier téléchargé, puis envoyez.',
       privacy: 'Ce que je fais de votre fichier : il sert uniquement à améliorer Kryptax (reconnaissance des formats, tests). Il n’est jamais publié ni partagé, et je le supprime sur simple demande à la même adresse.',
+      share: '📤 Envoyer avec la pièce jointe', shareh: 'Choisissez Gmail ou Mail : le fichier est déjà joint et le message pré-rempli. L’adresse sanarkor.app@gmail.com est copiée : collez-la dans « À ».', copied: 'Adresse copiée : collez-la dans « À ».', orMail: 'Ou, sans pièce jointe automatique :', to: 'Destinataire',
       close: 'Fermer', none: 'Aucun texte lisible dans ce fichier.', masked: 'éléments masqués', reading: 'Lecture du fichier…',
       subject: 'Kryptax : relevé anonymisé pour améliorer l’appli', body: 'Bonjour,\n\nVoici un relevé anonymisé pour aider à améliorer Kryptax (fichier joint : {file}).\nJe l’envoie de mon plein gré, sans obligation.\n\nPays de la page : {page}\nPlateforme : \nProblème rencontré (facultatif) : \n\n' },
     en: { btn: 'Help me improve Kryptax', title: 'Help me improve Kryptax 🤝',
@@ -26,6 +27,7 @@
       dl: 'Download the anonymized file', consent: 'I have read the anonymized file and I send it of my own free will, with no obligation.',
       s3: '3. Send it by email', mail: 'Prepare the email', mailh: 'Your email app opens with a prefilled message: attach the downloaded file, then send.',
       privacy: 'What I do with your file: it is only used to improve Kryptax (file formats, tests). It is never published or shared, and I delete it on request at the same address.',
+      share: '📤 Send with the attachment', shareh: 'Choose Gmail or Mail: the file is already attached and the message prefilled. The address sanarkor.app@gmail.com is copied: paste it into “To”.', copied: 'Address copied: paste it into “To”.', orMail: 'Or, without an automatic attachment:', to: 'To',
       close: 'Close', none: 'No readable text in this file.', masked: 'items masked', reading: 'Reading the file…',
       subject: 'Kryptax: anonymized statement to improve the app', body: 'Hello,\n\nHere is an anonymized statement to help improve Kryptax (attached file: {file}).\nI send it of my own free will, with no obligation.\n\nCountry page: {page}\nPlatform: \nProblem encountered (optional): \n\n' },
     de: { btn: 'Helfen Sie mir, Kryptax zu verbessern', title: 'Helfen Sie mir, Kryptax zu verbessern 🤝',
@@ -36,6 +38,7 @@
       dl: 'Anonymisierte Datei herunterladen', consent: 'Ich habe die anonymisierte Datei gelesen und sende sie aus freiem Willen, ohne Verpflichtung.',
       s3: '3. Per E-Mail senden', mail: 'E-Mail vorbereiten', mailh: 'Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Nachricht: Hängen Sie die heruntergeladene Datei an und senden Sie sie.',
       privacy: 'Was ich mit Ihrer Datei mache: Sie dient nur zur Verbesserung von Kryptax (Dateiformate, Tests). Sie wird nie veröffentlicht oder weitergegeben, und ich lösche sie auf Anfrage an dieselbe Adresse.',
+      share: '📤 Mit Anhang senden', shareh: 'Wählen Sie Gmail oder Mail: Die Datei ist bereits angehängt und die Nachricht vorbereitet. Die Adresse sanarkor.app@gmail.com ist kopiert: Fügen Sie sie bei „An“ ein.', copied: 'Adresse kopiert: Fügen Sie sie bei „An“ ein.', orMail: 'Oder ohne automatischen Anhang:', to: 'An',
       close: 'Schließen', none: 'Kein lesbarer Text in dieser Datei.', masked: 'Elemente maskiert', reading: 'Datei wird gelesen…',
       subject: 'Kryptax: anonymisierter Auszug zur Verbesserung der App', body: 'Hallo,\n\nhier ist ein anonymisierter Auszug, um Kryptax zu verbessern (angehängte Datei: {file}).\nIch sende ihn aus freiem Willen, ohne Verpflichtung.\n\nLänderseite: {page}\nPlattform: \nAufgetretenes Problem (optional): \n\n' }
   };
@@ -104,16 +107,22 @@
     dlg.innerHTML = '<div class="kxh-in"><div class="kxh-head"><h2 id="kxhelp-t"></h2><button type="button" class="small ghost kxh-x"></button></div><p class="kxh-intro"></p><p class="kxh-free"></p>'
       + '<h3 class="kxh-s1"></h3><p class="hint kxh-s1h"></p><input type="file" class="kxh-file" accept=".pdf,.csv,.xlsx,.xls,.txt,text/csv,application/pdf">'
       + '<div class="kxh-res" hidden><h3 class="kxh-s2"></h3><p class="hint kxh-s2h"></p><p class="kxh-count"></p><textarea class="kxh-prev" rows="9" spellcheck="false"></textarea><p><button type="button" class="btn kxh-dl"></button></p>'
-      + '<label class="kxh-ok"><input type="checkbox" class="kxh-consent"> <span></span></label><h3 class="kxh-s3"></h3><p class="hint kxh-mailh"></p><p><a class="btn kxh-mail" aria-disabled="true"></a></p></div>'
+      + '<label class="kxh-ok"><input type="checkbox" class="kxh-consent"> <span></span></label><h3 class="kxh-s3"></h3><div class="kxh-sharebox" hidden><p><button type="button" class="btn kxh-share" disabled></button></p><p class="hint kxh-shareh"></p><p class="kxh-copied" role="status" aria-live="polite"></p><p class="hint kxh-or"></p></div><p class="hint kxh-mailh"></p><p><a class="btn kxh-mail" aria-disabled="true"></a></p></div>'
       + '<p class="kxh-privacy"></p></div>';
     const q = s => dlg.querySelector(s);
     q('#kxhelp-t').textContent = T.title; q('.kxh-x').textContent = '✕'; q('.kxh-x').setAttribute('aria-label', T.close);
     q('.kxh-intro').textContent = T.intro; q('.kxh-free').textContent = T.free; q('.kxh-s1').textContent = T.s1; q('.kxh-s1h').textContent = T.s1h;
     q('.kxh-s2').textContent = T.s2; q('.kxh-s2h').textContent = T.s2h; q('.kxh-dl').textContent = T.dl; q('.kxh-ok span').textContent = T.consent;
-    q('.kxh-s3').textContent = T.s3; q('.kxh-mailh').textContent = T.mailh; q('.kxh-mail').textContent = T.mail; q('.kxh-privacy').textContent = T.privacy;
+    q('.kxh-s3').textContent = T.s3; q('.kxh-share').textContent = T.share; q('.kxh-shareh').textContent = T.shareh; q('.kxh-or').textContent = T.orMail; q('.kxh-mailh').textContent = T.mailh; q('.kxh-mail').textContent = T.mail; q('.kxh-privacy').textContent = T.privacy;
     let outName = '', ready = false;
-    const mail = q('.kxh-mail'), consent = q('.kxh-consent');
-    const upd = () => { const on = ready && consent.checked; mail.setAttribute('aria-disabled', String(!on)); mail.classList.toggle('off', !on);
+    const mail = q('.kxh-mail'), consent = q('.kxh-consent'), share = q('.kxh-share');
+    /* v2.83 : téléphone (et navigateurs qui savent partager un fichier) : menu Partager du système, fichier déjà joint, adresse copiée */
+    const file = () => { try { return new root.File([q('.kxh-prev').value], outName, { type: 'text/plain' }); } catch (e) { return null; } };
+    const canShare = () => { try { const f = file(); return !!(f && root.navigator && root.navigator.share && root.navigator.canShare && root.navigator.canShare({ files: [f] })); } catch (e) { return false; } };
+    share.addEventListener('click', async () => { if (share.disabled) return; const f = file(); if (!f) return;
+      try { if (root.navigator.clipboard && root.navigator.clipboard.writeText) { await root.navigator.clipboard.writeText(TO); q('.kxh-copied').textContent = T.copied; } } catch (e) {}
+      try { await root.navigator.share({ files: [f], title: T.subject, text: T.to + (lang === 'fr' ? ' : ' : ': ') + TO + '\n\n' + T.body.replace('{file}', outName).replace('{page}', page) }); } catch (e) {} });
+    const upd = () => { const on = ready && consent.checked; q('.kxh-sharebox').hidden = !(ready && canShare()); share.disabled = !on; mail.setAttribute('aria-disabled', String(!on)); mail.classList.toggle('off', !on);
       if (on) mail.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(T.subject) + '&body=' + encodeURIComponent(T.body.replace('{file}', outName).replace('{page}', page)); else mail.removeAttribute('href'); };
     consent.addEventListener('change', upd);
     mail.addEventListener('click', e => { if (mail.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
