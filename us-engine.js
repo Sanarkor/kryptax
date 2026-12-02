@@ -180,9 +180,13 @@
     let i = w - tzOffset(from, w); i = w - tzOffset(from, i);
     return i + tzOffset(to, i);
   }
-  /* Long term = sold strictly after the 1-year anniversary of the acquisition date (calendar days, UTC). */
+  /* Long term = sold strictly after the 1-year anniversary of the acquisition date (calendar days, UTC).
+     v2.71 : the anniversary never rolls into the next month. An acquisition on Feb 29 has its anniversary on Feb 28 (last day of February),
+     so a sale on Mar 1 of the next year is long term (Rev. Rul. 66-7: an asset acquired on the last day of a month, whatever its length,
+     is held long enough from the first day of the 13th following month). Before v2.71, Feb 29 rolled to Mar 1 and Mar 1 was short term. */
   function isLong(acq, sold) {
-    const a = new Date(acq), s = new Date(sold), anniv = Date.UTC(a.getUTCFullYear() + 1, a.getUTCMonth(), a.getUTCDate());
+    const a = new Date(acq), s = new Date(sold), y = a.getUTCFullYear() + 1, m = a.getUTCMonth();
+    const anniv = Math.min(Date.UTC(y, m, a.getUTCDate()), Date.UTC(y, m + 1, 0));
     const sd = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate());
     return sd > anniv;
   }
