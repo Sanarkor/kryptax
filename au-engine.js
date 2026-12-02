@@ -221,7 +221,9 @@
   const LAST_FY = 2026; // 2026-27 is the last income year computed: the CGT reform (Act No. 49 of 2026) applies to CGT events from 1 July 2027 and is not implemented.
   /* 12 months "excluding the day of acquisition and the day of the CGT event" (ATO): eligible when the event day is at least the day AFTER the first anniversary.
      Anniversary of 29 February = 1 March of the next year (conservative: one day later than 28 February). */
-  const anniv = day => { const d = new Date(day * DAY), y = d.getUTCFullYear() + 1, m = d.getUTCMonth(), dd = d.getUTCDate(); return (m === 1 && dd === 29 ? Date.UTC(y, 2, 1) : Date.UTC(y, m, dd)) / DAY; };
+  /* v2.72 : anniversary of 29 Feb = 28 Feb (last day of February), never 1 Mar: the 12 months that start on 1 Mar end on 28 Feb
+     (a period of months that starts on a day missing from the final month ends on that month's last day). A CGT event on 1 Mar is eligible. */
+  const anniv = day => { const d = new Date(day * DAY), y = d.getUTCFullYear() + 1, m = d.getUTCMonth(), dd = d.getUTCDate(); return Math.min(Date.UTC(y, m, dd), Date.UTC(y, m + 1, 0)) / DAY; };
   const held12 = (acqDay, evDay) => acqDay != null && evDay >= anniv(acqDay) + 1;
   const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
   const EPS = 1e-12;
