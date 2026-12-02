@@ -56,12 +56,14 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
     return s;
   }
   function exportData(years, sums, summaryRows, txs, year) {
-    const out = { cessions: [], totals: [], year: year || null, swapCount: (txs || []).filter(t => t.type === 'EXCH_OUT').length, special: special(txs, year), feeExcl: (txs || []).some(t => t.feeExcl && (t.type === 'BUY' || t.type === 'SELL') && Math.abs(t.fee || 0) > 0) };
+    const out = { cessions: [], totals: [], year: year || null, swapCount: (txs || []).filter(t => t.type === 'EXCH_OUT').length, special: special(txs, year), feeExcl: (txs || []).some(t => t.feeExcl && t.type === 'SELL' && !/^(acheter|vendre)\s*-\s*\S.*\sx\s*$/i.test(t.rawType || '') /* profil revolut-x */ && Math.abs(t.fee || 0) > 0) };
     // year : seules les cessions de cette année (le calcul 2086 reste cumulatif depuis le premier achat : l. 220/221/212 viennent de tout l'historique)
     const list = year ? [years[year] || { year, cessions: [] }] : Object.values(years).sort((a, b) => a.year - b.year);
     for (const y of list) {
       y.cessions.forEach((c, i) => { const o = { year: y.year, n: i + 1, date: d(c.date), asset: c.asset, qty: +c.qty.toPrecision(10), status: c.status };
-        NUM.forEach(k => o[k] = c[k] == null || !isFinite(c[k]) ? null : +c[k].toFixed(2)); o.calc = calc224(c); o.frac = frac(c); out.cessions.push(o); });
+        NUM.forEach(k => o[k] = c[k] == null || !isFinite(c[k]) ? null : +c[k].toFixed(2)); o.calc = calc224(c); o.frac = frac(c);
+        if (c.tx && c.tx.cur && c.tx.cur !== 'EUR' && c.tx.fx > 0) o.fx = { cur: c.tx.cur, amount: +(+c.tx.valCur || 0).toFixed(2), rate: c.tx.fx, day: c.tx.fxDay || '', src: c.tx.fxSrc || '' }; // v2.70 : vente en devise, taux utilisé (PDF)
+        out.cessions.push(o); });
       const sum = k => +y.cessions.reduce((a, c) => a + (c[k] || 0), 0).toFixed(2), net = sum('l224'), l213 = sum('l213');
       const l218 = sum('l218'), ex = typeof y.exonere === 'boolean' ? y.exonere : l218 <= 305; // même règle que l'écran (E.byYear : somme des lignes 218)
       out.totals.push({ year: y.year, n: y.cessions.length, l213, l214: sum('l214'), l218, l224: net, incomplete: y.cessions.some(c => c.l224 == null),
@@ -145,6 +147,22 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
     doc.autoTable({ startY: y, body: lines.map(A), theme: 'plain', tableWidth: 170, margin: { left: M },
       styles: { fontSize: 9.5, cellPadding: .9, textColor: [20, 20, 30] }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 70 }, 1: { halign: 'left' } },
       didParseCell: h => { if (h.row.index === (n ? 0 : 1)) { h.cell.styles.fontSize = 11; h.cell.styles.fontStyle = 'bold'; } } });
+    // 2 bis) v2.70 : ventes en devise converties en euros (l. 213) : montant reçu, taux, jour et origine du taux (justificatif)
+    { const fxc = x.cessions.filter(c => c.fx);
+      if (fxc.length) {
+        const SYM = { USD: '$', GBP: '£', CHF: 'CHF' }, dd = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || '?');
+        const srcs = [...new Set(fxc.map(c => c.fx.src).filter(Boolean))].join(', ') || 'taux du jour';
+        let yf = doc.lastAutoTable.finalY + 4; if (yf + 12 + (fxc.length + 1) * 4.3 > H - 10) { doc.addPage(); yf = 14; }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20, 40, 70);
+        doc.text(ascii(`Ventes en devise converties en euros (ligne 213) : taux de référence du jour (${srcs}), jour ouvré précédent le week-end et les jours fériés`), M, yf);
+        doc.setFont('helvetica', 'normal'); doc.setTextColor(0, 0, 0);
+        doc.autoTable({ startY: yf + 2, head: [A(['N°', 'Date de la cession (heure de Paris)', 'Actif', 'Montant reçu', 'Taux (€ pour 1 unité)', 'Jour du taux', '213 Prix de cession (€)'])],
+          body: fxc.map(c => A([c.n + (multi ? ' (' + c.year + ')' : ''), c.date.slice(0, 16), c.asset, fr(c.fx.amount) + ' ' + (SYM[c.fx.cur] || c.fx.cur), c.fx.rate.toFixed(4).replace('.', ','), dd(c.fx.day), fr(c.l213)])),
+          theme: 'grid', tableWidth: 190, margin: { left: M, right: M, top: 12, bottom: 10 }, rowPageBreak: 'avoid',
+          styles: { font: 'helvetica', fontSize: 7.6, cellPadding: { top: .8, bottom: .8, left: 1, right: 1 }, halign: 'right', lineColor: [205, 212, 225], lineWidth: .15, textColor: [20, 20, 30] },
+          headStyles: { fillColor: [30, 58, 95], textColor: 255, fontStyle: 'bold', fontSize: 7.2, halign: 'center' }, alternateRowStyles: { fillColor: [243, 246, 251] },
+          columnStyles: { 0: { halign: 'center', cellWidth: 14 }, 1: { halign: 'center' }, 2: { halign: 'center', fontStyle: 'bold' }, 5: { halign: 'center' } } });
+      } }
     // 3) Libellés officiels en note de bas de page, seulement s'il reste de la place
     doc.setFontSize(5.8); doc.setFont('helvetica', 'normal'); doc.setTextColor(110, 110, 110);
     const note = doc.splitTextToSize(ascii('Libellés officiels : ' + FORM.map(f => f[0] + ' ' + f[1]).join(' ; ') + '. La ligne 221 de chaque cession cumule les fractions l. 223 x l. 217 / l. 212 des cessions antérieures (calcul depuis le premier achat).'), W - 2 * M);
@@ -153,7 +171,7 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
       const dl = doc.splitTextToSize(ascii(KX_DISCLAIMER), W - 2 * M); if (yn + dl.length * 3.4 + 2 > H - 8) { doc.addPage(); yn = 14; }
       doc.text(dl, M, yn + 2); yn += dl.length * 3.4 + 1.5; doc.setFont('helvetica', 'normal'); doc.setFontSize(5.8); doc.setTextColor(110, 110, 110); }
     // 3) Opérations particulières : courte note, prioritaire sur les libellés officiels (reste sur la même page)
-    const st = specialText(x.special, x.year) + (x.feeExcl ? (specialText(x.special, x.year) ? ' ' : '') + 'Convention frais (relevé Revolut) : hypothèse « Valeur » hors frais, non confirmée par Revolut ; frais ajoutés à l\'achat (220) et déduits à la vente (214).' : '');
+    const st = specialText(x.special, x.year) + (x.feeExcl ? (specialText(x.special, x.year) ? ' ' : '') + 'Convention frais (relevé Revolut) : à l\'achat, Valeur frais inclus, frais prélevés sur la quantité (constaté sur le résumé du relevé) ; à la vente, frais déduits une fois (214), hypothèse non confirmée par Revolut.' : '');
     if (st) { doc.setFontSize(7.4); doc.setFont('helvetica', 'bold'); doc.setTextColor(60, 70, 90); const sl = doc.splitTextToSize(ascii(st), W - 2 * M);
       if (yn + sl.length * 3 + 2 > H - 8) { doc.addPage(); yn = 14; } doc.text(sl, M, yn + 2); doc.setFont('helvetica', 'normal'); yn += sl.length * 3 + 1.5;
       doc.setFontSize(5.8); doc.setTextColor(110, 110, 110); }

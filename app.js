@@ -202,6 +202,7 @@
       if (KP.fileList(txs).some(f => f.name === file.name)) { holdInfo = 'Fichier déjà ajouté, ignoré : ' + file.name; renderFiles(); continue; }
       if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') { await importPdf(file); continue; }
       if (/\.xlsx?$/i.test(file.name)) {
+        if (!window.XLSX && window.KxLib) { try { await KxLib.load('xlsx'); } catch (e) {} } // v2.68 : chargé à la demande
         if (!window.XLSX) { showErr('Lecture Excel indisponible, rechargez la page.'); continue; }
         const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
         /* feuille utile : la première dont l'en-tête est reconnu (date + crypto/quantité), sinon la première non vide */
@@ -226,6 +227,7 @@
     zone.addEventListener('drop', e => { const f = KP.droppedFiles(e.dataTransfer); off(); if (f.length) { e.preventDefault(); e.stopPropagation(); handleFiles(f); } }); }
   /* ---------- PDF de relevé de compte (pdf.js local, rien n'est envoyé) ---------- */
   async function importPdf(file) {
+    if (!window.pdfjsLib && window.KxLib) { $('#progress').textContent = 'Lecture du PDF…'; try { await KxLib.load('pdfjs'); } catch (e) {} } // v2.68 : chargé à la demande
     if (!window.pdfjsLib) return showErr('Lecture PDF indisponible, rechargez la page.');
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
     $('#progress').textContent = 'Lecture du PDF…';
@@ -644,7 +646,7 @@
       failed = true; $('#progress').textContent = /Annul/.test(e.message) ? 'Calcul annulé.' : 'Le calcul n\'a pas pu aboutir (connexion ?). Relancez.'; $('#progress').className = 'warn';
     }
     if (!failed) $('#progress').textContent = '';
-    $('#run').disabled = false; $('#run').hidden = !failed; $('#diag').hidden = true; window.__kxDone = true; $('#cancel').hidden = true; runCtl = null; bar.at(98); await breathe(); renderResults(); bar.end(!failed); scheduleAuto(failed); if (!failed) showDone();
+    $('#run').disabled = false; $('#run').hidden = !failed; $('#diag').hidden = true; window.__kxDone = true; $('#cancel').hidden = true; runCtl = null; bar.at(98); await breathe(); renderResults(); bar.end(!failed); scheduleAuto(failed); if (!failed) showDone(); if (!failed && window.KxLib) KxLib.load('jspdf').catch(() => {}); /* v2.68 : générateur PDF préchargé pendant la lecture du résultat */
   };
   $('#cancel').onclick = () => { cancelAuto(); if (runCtl) runCtl.abort(); };
   /* v2.65 : « Tout confirmer comme échanges » (liste d'import ou bandeau du résultat), avec confirmation ; les correspondances multiples restent à choisir une par une */
@@ -768,16 +770,16 @@
   function rwUnk() { return txs.filter(t => E.REWARDS.includes(t.type) && !(Math.abs(t.eur || 0) > 0) && !(priceFn(t.asset, t.date) > 0)); }
   function rwOpt() { // récompenses : avertissement court + celles sans cours connu (écran)
     if (!txs.some(t => E.REWARDS.includes(t.type))) return ''; const u = rwUnk();
-    return (u.length ? `<p class="warn" id="rwunk">⚠️ Récompenses sans cours connu à la réception, comptées 0 € : ${u.map(t => esc(t.asset + ' ' + dt(t.date))).join(', ')} — à vérifier.</p>` : '') + `<p><label><input type="checkbox" id="rwcost"${rwOn() ? ' checked' : ''}> Ajouter leur valeur à la réception au prix d’acquisition (ligne 220) — cochée par défaut, décochez pour un coût de 0 € — à vérifier</label></p><p id="rwnote">Récompenses (staking, airdrops, intérêts) : ${rwOn() ? 'valeur à la réception ajoutée au prix d’acquisition (case cochée par défaut, décochable)' : 'coût d’acquisition 0 €'}. À vérifier : l’art. 150 VH bis III-B du CGI et le BOFiP (BOI-RPPM-PVBMC-30-20 § 80) retiennent la valeur réelle pour une acquisition à titre gratuit (succession, donation) ; le staking n’y est pas cité.</p>`;
+    return (u.length ? `<p class="warn" id="rwunk">⚠️ Récompenses sans cours connu à la réception, comptées 0 € : ${u.map(t => esc(t.asset + ' ' + dt(t.date))).join(', ')} — à vérifier.</p>` : '') + `<p><label><input type="checkbox" id="rwcost"${rwOn() ? ' checked' : ''}> Ajouter leur valeur à la réception au prix d’acquisition (ligne 220) — décochée par défaut (coût 0 €, prudent) — à vérifier</label></p><p id="rwnote">Récompenses (staking, airdrops, intérêts) : ${rwOn() ? 'valeur à la réception ajoutée au prix d’acquisition (case cochée)' : 'coût d’acquisition 0 € (par défaut)'}. À vérifier : l’art. 150 VH bis III-B du CGI et le BOFiP (BOI-RPPM-PVBMC-30-20 § 80) retiennent la valeur réelle pour une acquisition à titre gratuit (succession, donation) ; le staking n’y est pas cité.</p>`;
   }
-  function rwOn() { return manual.rewardCost !== 0; }
+  function rwOn() { return manual.rewardCost === 1; } // v2.70 : décochée par défaut (coût 0 €) ; seul un « 1 » enregistré (cochage explicite) l'active
   /* Avertissement VISIBLE (hors détail masqué), court : récompenses sans cours connu (0 €) ou coût 0 € choisi. Aucune règle changée ; on n'affirme pas de régime. */
   function rwWarn() {
     const R = txs.filter(t => E.REWARDS.includes(t.type)); if (!R.length) return ''; const u = rwUnk(), off = !rwOn(); if (!u.length && !off) return '';
     const by = {}; (off ? R : u).forEach(t => { by[t.asset] = (by[t.asset] || 0) + 1; }); const L = Object.entries(by).slice(0, 6).map(([a, n]) => esc(a) + (n > 1 ? ' ×' + n : '')).join(', ') + (Object.keys(by).length > 6 ? '…' : '');
-    return `<p class="note warn rwwarn" id="rwwarn">⚠️ Récompenses (staking, airdrops, intérêts) ${off ? 'comptées avec un coût d’acquisition de 0 € (option choisie)' : 'sans cours connu, valorisées 0 €'} : ${L}. Leur éventuelle imposition à la réception n’est pas calculée par Kryptax : à examiner.</p>`;
+    return `<p class="note warn rwwarn" id="rwwarn">⚠️ Récompenses (staking, airdrops, intérêts) ${off ? 'comptées avec un coût d’acquisition de 0 € (par défaut, prudent ; option dans le détail pour ajouter leur valeur à la réception)' : 'sans cours connu, valorisées 0 €'} : ${L}. Leur éventuelle imposition à la réception n’est pas calculée par Kryptax : à examiner.</p>`;
   }
-  function rwNote() { const u = rwUnk(); return (rwOn() && txs.some(t => E.REWARDS.includes(t.type)) ? ' Récompenses (staking, airdrops, intérêts) : valeur à la réception ajoutée au prix d’acquisition (par défaut ; case décochable dans Kryptax), à vérifier (art. 150 VH bis III-B CGI, BOI-RPPM-PVBMC-30-20 § 80).' : '') + (u.length ? ' Récompenses sans cours connu à la réception, comptées 0 € (à vérifier) : ' + window.KryptaxExport.rwSummary(u) + '.' : '') + (u.length || (!rwOn() && txs.some(t => E.REWARDS.includes(t.type))) ? ' Leur éventuelle imposition à la réception n’est pas calculée par Kryptax : à examiner.' : ''); }
+  function rwNote() { const u = rwUnk(); return (rwOn() && txs.some(t => E.REWARDS.includes(t.type)) ? ' Récompenses (staking, airdrops, intérêts) : valeur à la réception ajoutée au prix d’acquisition (case cochée dans Kryptax ; par défaut : coût 0 €), à vérifier (art. 150 VH bis III-B CGI, BOI-RPPM-PVBMC-30-20 § 80).' : '') + (u.length ? ' Récompenses sans cours connu à la réception, comptées 0 € (à vérifier) : ' + window.KryptaxExport.rwSummary(u) + '.' : '') + (!rwOn() && txs.some(t => E.REWARDS.includes(t.type)) ? ' Récompenses (staking, airdrops, intérêts) : coût d’acquisition 0 € (par défaut).' : '') + (u.length || (!rwOn() && txs.some(t => E.REWARDS.includes(t.type))) ? ' Leur éventuelle imposition à la réception n’est pas calculée par Kryptax : à examiner.' : ''); }
   function withPrec(x) { { const F = KP.fileList(txs).map(f => f.name); x.unread = lastAmb.filter(a => F.includes(a.f)).map(a => a.t); } const P = precOf((lastY[fyear] || { cessions: [] }).cessions); x.cessions.forEach((c, i) => { c.prec = SHOW_PREC ? (P.L[i] || '') : ''; }); x.prec = (SHOW_PREC && P.n ? precText(P) : '') + (lastIgn.length ? (SHOW_PREC && P.n ? ' ' : '') + lastIgn.join(', ') + ' : cours introuvable, valeur non incluse (récompenses).' : '') + rwNote(); x.prec = x.prec.trim(); { const ps = KP.priceSummary(livePrice, (lastY[fyear] || { cessions: [] }).cessions); x.sources = ps.exc; x.srcNote = ps.mention; } return x; }
   /* ---------- Blocage du PDF tant qu'une erreur est affichée ---------- */
   let blockers = [], pdfBusy = false;
@@ -823,6 +825,7 @@
     box.innerHTML = '<p class="hint">Préparation de l’aperçu…</p>'; box.setAttribute('aria-busy', 'true');
     if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('#pvsave').focus();
     try {
+      if (!window.pdfjsLib && window.KxLib) await KxLib.load('pdfjs'); // v2.68
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
       const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise; box.innerHTML = '';
       const w = Math.max(320, box.clientWidth || 340), dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -857,6 +860,7 @@
   function downloadPdf() {
     const b = currentBlockers(); pdfState();
     if (b.length) { pdfRefused(b); return false; }
+    if (!(window.jspdf && window.jspdf.jsPDF) && window.KxLib) { KxLib.load('jspdf').then(downloadPdf, () => { const m = $('#pdfmsg'); if (m) { m.textContent = 'Export impossible, réessayez.'; m.hidden = false; } }); return false; } // v2.68 : générateur PDF chargé au premier export
     if (pdfBusy) return false; pdfBusy = true; setTimeout(() => { pdfBusy = false; }, 1500);
     const X = window.KryptaxExport, data = withPrec(X.exportData(lastY, lastS, summaryRows, txs, fyear));
     try { showPdf(X.makePdf(window.jspdf.jsPDF, data, X.title(fyear)).output('blob'), X.pdfName(fyear, new Date())); window.__kxPdfCount = (window.__kxPdfCount || 0) + 1; return true; }
