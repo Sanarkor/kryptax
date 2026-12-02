@@ -22,6 +22,12 @@ Non calculés : CEHR / CDHR, option pour le barème progressif (case 3CN). Une n
 
 ## Récompenses (staking, airdrops, intérêts)
 
+**v2.70 : coût d'acquisition 0 € par défaut.** Leur valeur à la réception n'est ajoutée au prix d'acquisition (ligne 220) que si l'utilisateur coche la case. L'art. 150 VH bis III-B retient le « prix effectivement acquitté », et la valeur réelle seulement pour une acquisition à titre gratuit (succession, donation). Les récompenses n'étant pas imposées à la réception par Kryptax, l'option prudente est de ne rien ajouter. Avant la v2.70, la case était cochée par défaut.
+
+## Ventes en devise (v2.70)
+
+Une vente contre des dollars (ou une autre devise) est convertie au taux de référence de la BCE du jour (Frankfurter), ou du jour ouvré précédent le week-end et les jours fériés. Si la BCE est injoignable, Kryptax prend la série Binance EUR/USDT. Le PDF ajoute un tableau « Ventes en devise converties en euros (ligne 213) » : montant reçu, taux, jour et origine du taux, prix de cession en euros. Les montants ne changent pas, seul le justificatif est ajouté.
+
 Aucune règle modifiée. Quand des récompenses sont valorisées 0 € (aucun cours connu) ou quand l'option « coût 0 € » est choisie, un avertissement court et visible apparaît sous le résultat, et une phrase est ajoutée au PDF : leur éventuelle imposition à la réception n'est pas calculée par Kryptax, à examiner. Kryptax n'affirme pas de régime (BNC ou autre).
 
 ## Annexe « origine des cours (ligne 212) » du PDF

@@ -123,4 +123,17 @@ chk((A => !/window\.open\(pvUrl/.test(A) && /a\.download = pvName/.test(A))(requ
 { const X = require('./export.js'), L = Array.from({ length: 90 }, (_, i) => ({ asset: 'ALPINE', date: Date.UTC(2022, 3, 4, 9) + i * 864e5 })).concat([{ asset: 'USDT', date: Date.UTC(2024, 4, 2, 10) }]), S = X.rwSummary(L);
   chk(S === 'ALPINE : 90 opérations (du 04/04/2022 au 02/07/2022) ; USDT : 1 opération (02/05/2024)' && S.length < 120, 'Récompenses sans cours : résumé par actif, pas de liste (90 opérations fictives)'); }
 chk(require('./export.js').pdfName(2024, new Date(Date.UTC(2026, 10, 7, 21, 14))) === 'kryptax-formulaire-2086-2024-sur-2025-07-11-2026-22-14.pdf', 'Nom du PDF : Kryptax, année, date et heure de Paris');
-process.exit(ok ? 0 : 1);
+// v2.70 : vente en dollars (FICTIVE) : taux BCE du jour gardé (jour, origine) et tableau « Ventes en devise » dans le PDF
+{ const T2 = [{ id: 'b', date: Date.UTC(2026, 9, 1, 10), type: 'BUY', asset: 'ZZZ', qty: 100, eur: 40, fee: 0 },
+    { id: 's', date: Date.UTC(2026, 9, 7, 4, 7), type: 'SELL', asset: 'ZZZ', qty: 100, eur: 53.68 * 0.8947, fee: 0, cur: 'USD', valCur: 53.68, fx: 0.8947, fxDay: '2026-10-06', fxSrc: 'BCE (Frankfurter)' }];
+  const r2 = E.compute(T2, () => null), Y2 = E.byYear(r2), x2 = X.exportData(Y2, {}, () => [], T2, 2026), c2 = x2.cessions[0];
+  chk(c2.fx && c2.fx.cur === 'USD' && c2.fx.amount === 53.68 && c2.fx.rate === 0.8947 && c2.fx.day === '2026-10-06' && c2.fx.src === 'BCE (Frankfurter)', 'Vente en $ : montant reçu, taux, jour et origine du taux transmis au PDF');
+  const t2 = require('child_process').execSync('pdftotext -layout - -', { input: Buffer.from(X.makePdf(jsPDF, x2, X.title(2026)).output('arraybuffer')) }).toString();
+  chk(/Ventes en devise converties en euros \(ligne 213\)/.test(t2) && /BCE \(Frankfurter\)/.test(t2) && /53,68 \$/.test(t2) && /0,8947/.test(t2) && /06\/10\/2026/.test(t2) && /48,03/.test(t2), 'PDF : tableau des ventes en devise (53,68 $ × 0,8947 du 06/10/2026 = 48,03 €)');
+  const x3 = X.exportData(E.byYear(E.compute(T2.map(t => Object.assign({}, t, { cur: undefined, fx: undefined })), () => null)), {}, () => [], T2, 2026);
+  chk(!x3.cessions[0].fx && !/Ventes en devise/.test(require('child_process').execSync('pdftotext -layout - -', { input: Buffer.from(X.makePdf(jsPDF, x3, X.title(2026)).output('arraybuffer')) }).toString()), 'Vente en € : pas de tableau des devises'); }
+// v2.70 : fxRange garde l'origine du taux (BCE via Frankfurter), sans changer les valeurs
+(async () => { const Pp = require('./pipeline.js'), f = async u => ({ ok: true, status: 200, json: async () => /frankfurter/.test(u) ? { rates: { '2026-10-06': { EUR: 0.8947 } } } : {} });
+  const m = await Pp.makeSources(f, { gap: 0 }).fxRange('USD', Date.UTC(2026, 9, 7), Date.UTC(2026, 9, 7));
+  chk(m['2026-10-06'] === 0.8947 && m.src === 'BCE (Frankfurter)' && Object.keys(m).join() === '2026-10-06', 'fxRange : taux BCE, origine gardée (propriété non énumérée)');
+  process.exit(ok ? 0 : 1); })();

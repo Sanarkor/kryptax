@@ -42,7 +42,8 @@ Les conventions propres à chaque plateforme (formats d'import, frais, règles v
 - **Seuil de 305 €** : si le total des cessions de l'année ne dépasse pas 305 €, rien n'est imposable.
 - **Échanges crypto→crypto non imposables** : relevé Revolut, une vente et un achat d'une autre crypto **à la même seconde**, sans ligne « Vente de / Achat de » dans le journal en euros du relevé (correspondance unique, valeur à ±8 %) : échange reconnu sans question. Les autres rapprochements (pas de journal, 1 à 5 s d'écart, plusieurs correspondances, autres formats) sont **à confirmer** : un bandeau « Résultat provisoire » indique combien de cessions sont provisoires, avec un bouton « Tout confirmer comme échanges » (confirmation demandée) ou un choix paire par paire. L'export PDF reste bloqué tant qu'ils ne sont pas confirmés.
 - Cours à la minute (bougies 1 min), à la seconde quand c'est disponible, mis en cache. Un cours approché est marqué **≈**. Un cours introuvable laisse la cession « à renseigner ».
-- Récompenses (staking, airdrop, intérêts) sans cours : comptées à **0 €**, signalées discrètement.
+- Récompenses (staking, airdrop, intérêts) : **coût d'acquisition 0 € par défaut** (prudent, v2.70). Une case permet d'ajouter leur valeur à la réception au prix d'acquisition (ligne 220), à vérifier.
+- Ventes en devise (ex. Revolut X en $) : converties au **taux de référence BCE du jour** (Frankfurter ; jour ouvré précédent le week-end et les jours fériés). Le PDF liste pour chaque vente le montant reçu, le taux, son jour et son origine.
 - Dates des relevés en UTC ; affichage et année fiscale en heure de Paris.
 
 ### Export PDF
