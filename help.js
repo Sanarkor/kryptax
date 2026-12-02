@@ -131,12 +131,20 @@
       a.href = URL.createObjectURL(b); a.download = outName; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
+  /* v2.82 : bouton à côté de « Bêta » dans le bandeau de chaque pays en bêta (remis si le bandeau est réécrit au changement de langue) ;
+     en pied de page seulement sur la page France (pas de bandeau bêta). */
   function mount(doc) {
     const foot = doc.querySelector('.privlink'); if (!foot || doc.getElementById('kxhelpbtn')) return;
     const b = el(doc, 'button', 'small ghost kxhelpbtn'); b.type = 'button'; b.id = 'kxhelpbtn'; b.setAttribute('aria-haspopup', 'dialog');
-    const label = () => { b.textContent = '🤝 ' + L[current(doc).lang].btn; }; label();
     foot.parentNode.insertBefore(b, foot); b.addEventListener('click', () => open(doc));
-    if (root.MutationObserver) { const mo = new root.MutationObserver(label); PAGES.forEach(([id]) => { const s = doc.getElementById(id); if (s) mo.observe(s, { attributes: true, attributeFilter: ['hidden', 'lang'] }); }); }
+    const beta = () => { for (const [id, , def] of PAGES) { const sec = doc.getElementById(id), ban = sec && sec.querySelector('.usbeta'); if (!ban) continue;
+      const l = ((sec.getAttribute('lang') || def).slice(0, 2)), lang = L[l] ? l : 'en', txt = '🤝 ' + L[lang].btn;
+      let x = ban.querySelector('.kxhelpbeta'); if (!x) { x = el(doc, 'button', 'small kxhelpbeta'); x.type = 'button'; x.setAttribute('aria-haspopup', 'dialog'); x.addEventListener('click', () => open(doc));
+        const tag = ban.querySelector('.betatag'); if (tag) tag.insertAdjacentElement('afterend', x); else ban.insertBefore(x, ban.firstChild); }
+      if (x.textContent !== txt) x.textContent = txt; } };
+    const sync = () => { const c = current(doc); b.textContent = '🤝 ' + L[c.lang].btn; b.hidden = c.page !== 'France'; beta(); };
+    sync();
+    if (root.MutationObserver) { const mo = new root.MutationObserver(sync); PAGES.forEach(([id]) => { const sec = doc.getElementById(id); if (sec) { mo.observe(sec, { attributes: true, attributeFilter: ['hidden', 'lang'] }); const ban = sec.querySelector('.usbeta'); if (ban) mo.observe(ban, { childList: true }); } }); }
   }
   const api = { L, TO, anonymize, current };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
