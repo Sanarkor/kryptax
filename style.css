@@ -574,3 +574,9 @@ select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:
 /* v2.74 : avec « Voir le tuto », les boutons d'en-tête de section passent à la ligne quand la place manque (jamais de défilement horizontal) */
 .sechead:has(.tutobtn){flex-wrap:wrap;row-gap:6px}
 .sechead:has(.tutobtn) .headbtns{flex-wrap:wrap;justify-content:flex-end;margin-left:auto;flex-shrink:1;min-width:0}
+
+/* v2.76 aperçu du PDF : choix « Formulaire 2086 » / « Version complète (avec explications) » */
+.pvw-mode{display:inline-flex;gap:0;margin:0 auto 0 12px;border:1px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}
+.pvw-mode button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:.35em .9em;font-weight:600;white-space:nowrap}
+.pvw-mode button.on{background:linear-gradient(135deg,#22d3ee,#10b981);color:#04131c}
+@media (max-width:560px){.pvw-head{flex-wrap:wrap}.pvw-mode{order:3;margin:6px 0 0;width:100%}.pvw-mode button{flex:1;white-space:normal;font-size:.78rem}}

@@ -8,11 +8,13 @@ const E = require('./engine.js'), X = require('./export.js'), fs = require('fs')
 const P = (a) => ({ AAA: 6, BBB: 7, CCC: 8, DDD: 9, EEE: 10 })[a];
 const r = E.compute(T, P), Y = E.byYear(r), S = {}; for (const y in Y) S[y] = E.summary(T, r, P, +y);
 const x = X.exportData(Y, S, () => [], T);
-fs.writeFileSync('/tmp/kryptax-test.pdf', Buffer.from(X.makePdf(jsPDF, x, X.title(2026)).output('arraybuffer')));
+fs.writeFileSync('/tmp/kryptax-test.pdf', Buffer.from(X.makePdf(jsPDF, x, X.title(2026), undefined, { simple: true }).output('arraybuffer'))); // v2.76 : le formulaire 2086 (version simple) tient sur une page
 const txt = require('child_process').execSync('pdftotext -layout /tmp/kryptax-test.pdf -').toString(), pages = txt.split('\f');
 let ok = true; const chk = (c, m) => { ok = ok && c; console.log((c ? 'OK  ' : 'ÉCHEC ') + m); };
 const t = x.totals[0];
 chk(pages.filter(p => p.trim()).length === 1, 'PDF 18 cessions : une seule page A4 paysage');
+{ const full = require('child_process').execSync('pdftotext -layout - -', { input: Buffer.from(X.makePdf(jsPDF, x, X.title(2026)).output('arraybuffer')) }).toString(), fr = full.split('\n').filter(l => /^\s*\d+\s+[A-Z]{3}\s+[\d,]+\s+\d\d\/\d\d\/2026/.test(l));
+  chk(fr.length === 18 && /Détail du calcul de chaque cession/.test(full) && full.includes(X.fr(t.l224)), 'PDF complet 18 cessions : même tableau (18 lignes) suivi du détail du calcul'); }
 chk(/Kryptax/.test(pages[0]) && /Formulaire 2086 pour la fiscalit/.test(pages[0]), 'En-tête : logo Kryptax et sous-titre');
 chk(/Total global plus-value nette/.test(pages[0]) && /3AN|3BN/.test(pages[0]) && /305/.test(pages[0]) && txt.indexOf('GLOBAL') < txt.indexOf('Total global plus-value'), 'Résumé (total, 3AN/3BN, 305 €) sous le tableau');
 chk(/GLOBAL/.test(txt) && txt.includes(X.fr(t.l213)) && txt.includes(X.fr(t.l218)) && txt.includes(X.fr(t.l224)), 'Récapitulatif : ligne GLOBAL (213, 218, 224)');
@@ -134,6 +136,16 @@ chk(require('./export.js').pdfName(2024, new Date(Date.UTC(2026, 10, 7, 21, 14))
   chk(/Ventes en devise converties en euros \(ligne 213\)/.test(t2) && /BCE \(Frankfurter\)/.test(t2) && /53,68 \$/.test(t2) && /0,8947/.test(t2) && /06\/10\/2026/.test(t2) && /48,03/.test(t2), 'PDF : tableau des ventes en devise (53,68 $ × 0,8947 du 06/10/2026 = 48,03 €)');
   const x3 = X.exportData(E.byYear(E.compute(T2.map(t => Object.assign({}, t, { cur: undefined, fx: undefined })), () => null)), {}, () => [], T2, 2026);
   chk(!x3.cessions[0].fx && !/Ventes en devise/.test(require('child_process').execSync('pdftotext -layout - -', { input: Buffer.from(X.makePdf(jsPDF, x3, X.title(2026)).output('arraybuffer')) }).toString()), 'Vente en € : pas de tableau des devises'); }
+// v2.76 : deux PDF. Formulaire 2086 seul (simple) / version complète avec explications (défaut de makePdf)
+{ const T2 = [{ id: 'b', date: Date.UTC(2026, 9, 1, 10), type: 'BUY', asset: 'ZZZ', qty: 100, eur: 40, fee: 0 },
+    { id: 's', date: Date.UTC(2026, 9, 7, 4, 7), type: 'SELL', asset: 'ZZZ', qty: 100, eur: 53.68 * 0.8947, fee: 0, cur: 'USD', valCur: 53.68, fx: 0.8947, fxDay: '2026-10-06', fxSrc: 'BCE (Frankfurter)' }];
+  const x2 = Object.assign(X.exportData(E.byYear(E.compute(T2, () => null)), {}, () => [], T2, 2026), { prec: 'Précision fictive', sources: ['ZZZ : horaire'], srcNote: 'Mention fictive' });
+  const txt = o => require('child_process').execSync('pdftotext -layout - -', { input: Buffer.from(X.makePdf(jsPDF, x2, X.title(2026), undefined, o).output('arraybuffer')) }).toString();
+  const S = txt({ simple: true }), F = txt();
+  chk(/211 Date de la/.test(S) && /Total global plus-value nette/.test(S) && /Case 2042-C/.test(S) && /conseil fiscal/.test(S), 'PDF simple : tableau 211-224, synthèse, case 2042-C et avertissement');
+  chk(!/Ventes en devise/.test(S) && !/Détail du calcul/.test(S) && !/Comment lire/.test(S) && !/Précision des cours/.test(S) && !/Libellés officiels/.test(S) && !/version complète/.test(S), 'PDF simple : sans taux de change, détail du calcul, explications, précision des cours ni libellés officiels');
+  chk(/version complète, avec explications/.test(F) && /Ventes en devise/.test(F) && /Comment lire ce document/.test(F) && /Détail du calcul de chaque cession/.test(F) && /Précision des cours/.test(F), 'PDF complet : explications, taux de change, détail du calcul, précision des cours');
+  chk(X.pdfName(2026, new Date(Date.UTC(2026, 11, 2, 10, 5)), true) === 'kryptax-formulaire-2086-complet-2026-sur-2027-02-12-2026-11-05.pdf' && X.pdfName(2026, new Date(Date.UTC(2026, 11, 2, 10, 5))) === 'kryptax-formulaire-2086-2026-sur-2027-02-12-2026-11-05.pdf', 'Noms des deux PDF : « -complet » seulement pour la version complète'); }
 // v2.70 : fxRange garde l'origine du taux (BCE via Frankfurter), sans changer les valeurs
 (async () => { const Pp = require('./pipeline.js'), f = async u => ({ ok: true, status: 200, json: async () => /frankfurter/.test(u) ? { rates: { '2026-10-06': { EUR: 0.8947 } } } : {} });
   const m = await Pp.makeSources(f, { gap: 0 }).fxRange('USD', Date.UTC(2026, 9, 7), Date.UTC(2026, 9, 7));

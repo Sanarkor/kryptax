@@ -820,13 +820,15 @@
     m.hidden = false;
   }
   /* Aperçu : pages rendues en images (pdf.js local, fonctionne sur iOS/Android), puis « Enregistrer le PDF ». */
-  let pvUrl = null, pvBlob = null, pvName = '';
+  let pvUrl = null, pvBlob = null, pvName = '', pvFull = false;
+  /* v2.76 : sélecteur de l'aperçu « Formulaire 2086 » / « Version complète (avec explications) » */
+  const pvMode = () => { const a = $('#pvsimple'), b = $('#pvfull'); if (!a || !b) return; a.classList.toggle('on', !pvFull); b.classList.toggle('on', pvFull); a.setAttribute('aria-pressed', String(!pvFull)); b.setAttribute('aria-pressed', String(pvFull)); };
   async function showPdf(blob, name) {
     const d = $('#pdfview'), box = $('#pvpages'); if (pvUrl) URL.revokeObjectURL(pvUrl);
     pvBlob = blob; pvName = name; pvUrl = URL.createObjectURL(typeof File === 'function' ? new File([blob], name, { type: 'application/pdf' }) : blob); $('#pvopen').href = pvUrl;
     // v2.44 : retour à l'aperçu intégré partout (comme avant v2.20) ; « Enregistrer le PDF » garde le nom kryptax-formulaire-2086-… (un onglet blob: perdait ce nom)
     box.innerHTML = '<p class="hint">Préparation de l’aperçu…</p>'; box.setAttribute('aria-busy', 'true');
-    if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('#pvsave').focus();
+    pvMode(); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('#pvsave').focus(); }
     try {
       if (!window.pdfjsLib && window.KxLib) await KxLib.load('pdfjs'); // v2.68
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
@@ -858,15 +860,16 @@
     if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|iPod/.test(navigator.userAgent)) { navigator.share({ files: [f], title: pvName }).catch(() => {}); return; } // iOS : « Enregistrer dans Fichiers »
     const a = document.createElement('a'); a.href = pvUrl; a.download = pvName; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); window.__kxPdfSaved = (window.__kxPdfSaved || 0) + 1;
   }
+  { const a = $('#pvsimple'), b = $('#pvfull'); if (a && b) { a.onclick = () => { if (pvFull) { pdfBusy = false; downloadPdf(false); } }; b.onclick = () => { if (!pvFull) { pdfBusy = false; downloadPdf(true); } }; } }
   { const d = $('#pdfview'); if (d) { $('#pvsave').onclick = savePdf; $('#pvclose').onclick = () => { if (d.close) d.close(); else d.removeAttribute('open'); const p = $('#pdfx'); if (p) p.focus(); }; } }
   // Seul point de génération du PDF : refuse s’il reste une erreur et ignore un double clic
-  function downloadPdf() {
+  function downloadPdf(full) { // v2.76 : full = version complète avec explications ; sinon formulaire 2086 seul
     const b = currentBlockers(); pdfState();
     if (b.length) { pdfRefused(b); return false; }
     if (!(window.jspdf && window.jspdf.jsPDF) && window.KxLib) { KxLib.load('jspdf').then(downloadPdf, () => { const m = $('#pdfmsg'); if (m) { m.textContent = 'Export impossible, réessayez.'; m.hidden = false; } }); return false; } // v2.68 : générateur PDF chargé au premier export
     if (pdfBusy) return false; pdfBusy = true; setTimeout(() => { pdfBusy = false; }, 1500);
-    const X = window.KryptaxExport, data = withPrec(X.exportData(lastY, lastS, summaryRows, txs, fyear));
-    try { showPdf(X.makePdf(window.jspdf.jsPDF, data, X.title(fyear)).output('blob'), X.pdfName(fyear, new Date())); window.__kxPdfCount = (window.__kxPdfCount || 0) + 1; return true; }
+    const X = window.KryptaxExport, data = withPrec(X.exportData(lastY, lastS, summaryRows, txs, fyear)); pvFull = !!full;
+    try { showPdf(X.makePdf(window.jspdf.jsPDF, data, X.title(fyear), undefined, { simple: !pvFull }).output('blob'), X.pdfName(fyear, new Date(), pvFull)); window.__kxPdfCount = (window.__kxPdfCount || 0) + 1; return true; }
     catch (err) { const m = $('#pdfmsg'); if (m) { m.textContent = 'Export impossible, réessayez.'; m.hidden = false; } return false; }
   }
   { const hb = $('#helpbtn'), hp = $('#helppanel'); if (hb && hp) hb.addEventListener('click', () => { const op = hp.hidden; hp.hidden = !op; hb.setAttribute('aria-expanded', String(op)); if (op) hp.scrollIntoView({ block: 'nearest' }); }); }

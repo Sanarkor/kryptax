@@ -118,7 +118,7 @@ E.setSwapChoices({});
   const X = require('./export.js'), P = (a, ts) => ({ AAA: 100 })[a] || 100;
   eq(X.pdfName(2026, new Date(Date.UTC(2026, 9, 25, 18, 48))) === 'kryptax-formulaire-2086-2026-sur-2027-25-10-2026-19-48.pdf' ? 1 : 0, 1, 'Nom du PDF : année, déclaration, date/heure de Paris (hiver)');
   eq(X.pdfName(2025, new Date(Date.UTC(2026, 6, 3, 22, 5))) === 'kryptax-formulaire-2086-2025-sur-2026-04-07-2026-00-05.pdf' ? 1 : 0, 1, 'Nom du PDF : heure d’été de Paris, sans accents ni espaces');
-  eq(/X\.pdfName\(fyear, new Date\(\)\)/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) && !/kryptax-2086-/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) ? 1 : 0, 1, 'Nom du PDF appliqué partout (téléchargement, partage, ouverture)');
+  eq(/X\.pdfName\(fyear, new Date\(\)(, pvFull)?\)/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) && !/kryptax-2086-/.test(require('fs').readFileSync(__dirname + '/app.js', 'utf8')) ? 1 : 0, 1, 'Nom du PDF appliqué partout (téléchargement, partage, ouverture)');
   { const fs = require('fs'), AP = fs.readFileSync(__dirname + '/app.js', 'utf8'), CS = fs.readFileSync(__dirname + '/style.css', 'utf8'), R = (/\.usguide,\.halo\{[^}]*\}/.exec(CS) || [''])[0];
     eq(AP.includes('class="note total-global halo"><b>Total global') && /rgba\(34,211,238/.test(R) && /rgba\(250,204,21/.test(R) && /rgba\(249,115,22/.test(R) ? 1 : 0, 1, 'Halo du résultat France : même règle que le bloc U.S. (cyan, doré, orange)'); }
   { const AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8'), B = (/function cmpBlock\(Y\) \{[\s\S]*?\n  \}/.exec(AP) || [''])[0], TH = (B.match(/<th>[^<]*<\/th>/g) || []).join('|');

@@ -105,19 +105,21 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
     return doc.getTextWidth('Kryptax') + cs * 6;
   }
   const LAW = 'Art. 150 VH bis CGI (plus-values sur crypto-actifs, seuil 305 €) · art. 200 C CGI (taux 12,8 %) · BOI-RPPM-PVBMC-30';
-  function makePdf(jsPDF, x, title, img) {
+  /* v2.76 : opts.simple = formulaire 2086 seul (tableau, synthèse, avertissement) ; sinon version complète avec explications (origine des cours, taux de change, détail du calcul, notes). */
+  function makePdf(jsPDF, x, title, img, opts) {
+    const simple = !!(opts && opts.simple);
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), A = r => r.map(v => ascii(v)), W = 297, H = 210, M = 8;
     const n = x.cessions.length, multi = x.totals.length > 1, fs = n <= 10 ? 8.4 : n <= 16 ? 7.6 : 7;
     // En-tête : logo à gauche, sous-titre et année
     logo(doc, M, 15, 24);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(60, 70, 90);
-    doc.text(ascii('Formulaire 2086 pour la fiscalité française'), M, 21);
+    doc.text(ascii('Formulaire 2086 pour la fiscalité française' + (simple ? '' : ' — version complète, avec explications')), M, 21);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(20, 40, 70);
     doc.text(ascii(title || (x.year ? `Année ${x.year} — déclaration ${x.year + 1}` : 'Déclaration 2086')), M, 27);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 110);
     doc.text(ascii('Cessions imposables d\'actifs numériques (cadre 2, lignes 211 à 224). Outil d\'aide au calcul, pas un conseil fiscal.'), W - M, 27, { align: 'right' });
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(30, 58, 138); doc.text(ascii('Montants en euros (€)'), W - M, 21, { align: 'right' }); doc.setFont('helvetica', 'normal');
-    if (n && x.srcNote) { doc.setFontSize(7); doc.setTextColor(90, 90, 100); doc.text(ascii('Origine des cours (l. 212) : ' + x.srcNote), W - M, 24.4, { align: 'right' }); } // v2.61 : mention commune en en-tête de la 1re page (aucune page ajoutée)
+    if (!simple && n && x.srcNote) { doc.setFontSize(7); doc.setTextColor(90, 90, 100); doc.text(ascii('Origine des cours (l. 212) : ' + x.srcNote), W - M, 24.4, { align: 'right' }); } // v2.61 : mention commune en en-tête de la 1re page (aucune page ajoutée)
     doc.setTextColor(0, 0, 0);
     // 1) Tableau des cessions
     const head = [A(['N°', 'Actif', 'Quantité', ...SHORT])];
@@ -140,8 +142,8 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
       if (!t.exonere) lines.push(['Prélèvements sociaux', `Les prélèvements sociaux s'ajoutent à l'impôt (${frRate(t.year).detail}). Taux à vérifier sur impots.gouv.fr.`]);
     }
     if (!n) lines.unshift(['Cessions', `Aucune cession imposable${x.year ? ' en ' + x.year : ''} : rien a reporter sur la 2086.`]);
-    if (x.prec) lines.push(['Précision des cours', x.prec]);
-    if (n && x.sources && x.sources.length) lines.push(['Cours hors minute/seconde (l. 212)', x.sources.join(' ; ') + '.']); // v2.61 : exceptions seules (pagination normale), pas d'annexe
+    if (!simple && x.prec) lines.push(['Précision des cours', x.prec]);
+    if (!simple && n && x.sources && x.sources.length) lines.push(['Cours hors minute/seconde (l. 212)', x.sources.join(' ; ') + '.']); // v2.61 : exceptions seules (pagination normale), pas d'annexe
     if (x.unread && x.unread.length) lines.push(['Lignes du relevé non importées (à vérifier)', x.unread.length + ' : ' + x.unread.join(' ; ') + '. Non comptées dans le calcul.']);
     lines.push(['Échanges crypto -> crypto exclus', `${x.swapCount} (non imposables)`]);
     let y = doc.lastAutoTable.finalY + 4; const need = lines.length * 5.2 + 4;
@@ -150,7 +152,7 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
       styles: { fontSize: 9.5, cellPadding: .9, textColor: [20, 20, 30] }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 70 }, 1: { halign: 'left' } },
       didParseCell: h => { if (h.row.index === (n ? 0 : 1)) { h.cell.styles.fontSize = 11; h.cell.styles.fontStyle = 'bold'; } } });
     // 2 bis) v2.70 : ventes en devise converties en euros (l. 213) : montant reçu, taux, jour et origine du taux (justificatif)
-    { const fxc = x.cessions.filter(c => c.fx);
+    { const fxc = simple ? [] : x.cessions.filter(c => c.fx);
       if (fxc.length) {
         const SYM = { USD: '$', GBP: '£', CHF: 'CHF' }, dd = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || '?');
         const srcs = [...new Set(fxc.map(c => c.fx.src).filter(Boolean))].join(', ') || 'taux du jour';
@@ -165,6 +167,22 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
           headStyles: { fillColor: [30, 58, 95], textColor: 255, fontStyle: 'bold', fontSize: 7.2, halign: 'center' }, alternateRowStyles: { fillColor: [243, 246, 251] },
           columnStyles: { 0: { halign: 'center', cellWidth: 14 }, 1: { halign: 'center' }, 2: { halign: 'center', fontStyle: 'bold' }, 5: { halign: 'center' } } });
       } }
+    // 2 ter) v2.76 version complète : comment lire le document, puis le détail du calcul de chaque cession
+    if (!simple && n) {
+      const expl = 'Comment lire ce document. Chaque ligne du tableau est une cession imposable (vente contre une monnaie ou paiement en crypto) ; les échanges crypto contre crypto n\'en sont pas. '
+        + 'Ligne 212 : valeur de tout votre portefeuille crypto au moment de la cession. Ligne 220 : total de vos achats depuis le premier, frais inclus. Ligne 221 : part de ce prix déjà utilisée par les cessions précédentes. '
+        + 'Ligne 223 = 220 - 221 - 222. Plus-value (ligne 224) = prix net (218) - prix d\'acquisition net (223) x part du portefeuille cédée (217 / 212). Seuil : si le total des lignes 218 de l\'année ne dépasse pas 305 €, rien n\'est imposable.';
+      let ye = doc.lastAutoTable.finalY + 5; doc.setFontSize(8); const el = doc.splitTextToSize(ascii(expl), W - 2 * M);
+      if (ye + el.length * 3.4 + 16 > H - 10) { doc.addPage(); ye = 14; }
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 50, 70); doc.text(el, M, ye); ye += el.length * 3.4 + 3; doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20, 40, 70); doc.text(ascii('Détail du calcul de chaque cession'), M, ye); doc.setFont('helvetica', 'normal'); doc.setTextColor(0, 0, 0);
+      doc.autoTable({ startY: ye + 2, head: [A(['N°', 'Date (heure de Paris)', 'Actif', 'Ligne 224 = 218 - [223 x (217 / 212)]', 'Fraction ajoutée à la ligne 221 des cessions suivantes'])],
+        body: x.cessions.map(c => { const v = t => String(t || '').replace(/(\d)\.(\d{2})(?!\d)/g, '$1,$2'); return A([c.n + (multi ? ' (' + c.year + ')' : ''), c.date.slice(0, 16), c.asset, v(c.calc), v((c.frac || '').replace(/^.*= /, ''))]); }),
+        theme: 'grid', margin: { left: M, right: M, top: 12, bottom: 10 }, rowPageBreak: 'avoid',
+        styles: { font: 'helvetica', fontSize: 7.2, cellPadding: { top: .8, bottom: .8, left: 1, right: 1 }, halign: 'left', lineColor: [205, 212, 225], lineWidth: .15, textColor: [20, 20, 30] },
+        headStyles: { fillColor: [30, 58, 95], textColor: 255, fontStyle: 'bold', fontSize: 7, halign: 'center' }, alternateRowStyles: { fillColor: [243, 246, 251] },
+        columnStyles: { 0: { halign: 'center', cellWidth: 14 }, 1: { halign: 'center', cellWidth: 30 }, 2: { halign: 'center', fontStyle: 'bold', cellWidth: 16 }, 4: { halign: 'right', cellWidth: 40 } } });
+    }
     // 3) Libellés officiels en note de bas de page, seulement s'il reste de la place
     doc.setFontSize(5.8); doc.setFont('helvetica', 'normal'); doc.setTextColor(110, 110, 110);
     const note = doc.splitTextToSize(ascii('Libellés officiels : ' + FORM.map(f => f[0] + ' ' + f[1]).join(' ; ') + '. La ligne 221 de chaque cession cumule les fractions l. 223 x l. 217 / l. 212 des cessions antérieures (calcul depuis le premier achat).'), W - 2 * M);
@@ -173,11 +191,11 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
       const dl = doc.splitTextToSize(ascii(KX_DISCLAIMER), W - 2 * M); if (yn + dl.length * 3.4 + 2 > H - 8) { doc.addPage(); yn = 14; }
       doc.text(dl, M, yn + 2); yn += dl.length * 3.4 + 1.5; doc.setFont('helvetica', 'normal'); doc.setFontSize(5.8); doc.setTextColor(110, 110, 110); }
     // 3) Opérations particulières : courte note, prioritaire sur les libellés officiels (reste sur la même page)
-    const st = specialText(x.special, x.year) + (x.feeExcl ? (specialText(x.special, x.year) ? ' ' : '') + 'Convention frais (relevé Revolut) : à l\'achat, Valeur frais inclus, frais prélevés sur la quantité (constaté sur le résumé du relevé) ; à la vente, frais déduits une fois (214), hypothèse non confirmée par Revolut.' : '');
+    const st = simple ? '' : specialText(x.special, x.year) + (x.feeExcl ? (specialText(x.special, x.year) ? ' ' : '') + 'Convention frais (relevé Revolut) : à l\'achat, Valeur frais inclus, frais prélevés sur la quantité (constaté sur le résumé du relevé) ; à la vente, frais déduits une fois (214), hypothèse non confirmée par Revolut.' : '');
     if (st) { doc.setFontSize(7.4); doc.setFont('helvetica', 'bold'); doc.setTextColor(60, 70, 90); const sl = doc.splitTextToSize(ascii(st), W - 2 * M);
       if (yn + sl.length * 3 + 2 > H - 8) { doc.addPage(); yn = 14; } doc.text(sl, M, yn + 2); doc.setFont('helvetica', 'normal'); yn += sl.length * 3 + 1.5;
       doc.setFontSize(5.8); doc.setTextColor(110, 110, 110); }
-    if (yn + note.length * 2.4 < H - 8) doc.text(note, M, yn + 2);
+    if (!simple && yn + note.length * 2.4 < H - 8) doc.text(note, M, yn + 2);
     const np = doc.getNumberOfPages(); for (let i = 1; i <= np; i++) { doc.setPage(i); doc.setFontSize(7); doc.setTextColor(120, 120, 120); doc.text('Kryptax - page ' + i + ' / ' + np, W - M, H - 5, { align: 'right' }); doc.text(ascii(LAW), M, H - 5); }
     doc.setTextColor(0, 0, 0);
     return doc;
@@ -192,9 +210,9 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
   // Horodatage à la minute (heure locale du navigateur) pour les autres exports France : _AAAA-MM-JJ_HH-mm
   const stampMin = d => { d = d || new Date(); const z = n => String(n).padStart(2, '0'); return `_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}`; };
   const stateName = (date, now) => `kryptax-etat-${date}${stampMin(now)}.json`;
-  function pdfName(y, now) {
+  function pdfName(y, now, full) { // v2.76 : full = version complète (« -complet » dans le nom)
     const p = {}; for (const x of new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now || new Date())) p[x.type] = x.value;
-    return `kryptax-formulaire-2086-${y}-sur-${y + 1}-${p.day}-${p.month}-${p.year}-${p.hour}-${p.minute}.pdf`;
+    return `kryptax-formulaire-2086-${full ? 'complet-' : ''}${y}-sur-${y + 1}-${p.day}-${p.month}-${p.year}-${p.hour}-${p.minute}.pdf`;
   }
   /* v2.45 : récompenses sans cours, résumé par actif pour le PDF (nombre d'opérations + intervalle de dates, heure de Paris) au lieu de la liste complète */
   function rwSummary(list) {
