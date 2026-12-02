@@ -22,4 +22,5 @@ chk(['fr', 'en', 'de'].every(l => H.L[l] && H.L[l].btn && H.L[l].free && H.L[l].
 const src = require('fs').readFileSync(__dirname + '/help.js', 'utf8');
 chk(!/fetch\(|XMLHttpRequest|sendBeacon|navigator\.sendBeacon|localStorage|sessionStorage|document\.cookie/.test(src), 'Aucun envoi automatique ni stockage : seulement un lien e-mail ouvert par la personne');
 chk(/navigator\.share\(\{ files: \[f\]/.test(src) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src) && /clipboard\.writeText\(TO\)/.test(src) && ['fr', 'en', 'de'].every(l => H.L[l].share && H.L[l].shareh && H.L[l].copied && H.L[l].to), 'v2.83 téléphone : menu Partager avec le fichier joint (si l’appareil le permet), adresse copiée, textes FR/EN/DE');
+chk(/https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=/.test(src) && /saveOnce\(\)/.test(src) && ['fr', 'en', 'de'].every(l => H.L[l].gmail && H.L[l].gmailh), 'v2.83 ordinateur : un clic télécharge le fichier et ouvre la messagerie ; brouillon Gmail pré-rempli ; FR/EN/DE');
 console.log(ok ? 'testhelp : tout est OK (' + n + ')' : 'testhelp : ÉCHEC'); process.exit(ok ? 0 : 1);

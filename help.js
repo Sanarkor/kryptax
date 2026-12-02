@@ -14,7 +14,7 @@
       s1: '1. Choisissez votre relevé (PDF, CSV ou Excel)', s1h: 'Il est lu et anonymisé dans votre navigateur : rien n’est envoyé à ce stade.',
       s2: '2. Vérifiez le résultat anonymisé', s2h: 'Nom, adresse, IBAN, e-mails, téléphones, identifiants et adresses de portefeuille sont masqués. Les dates, opérations et montants sont gardés : ils sont nécessaires pour reproduire un problème. Relisez avant d’envoyer et effacez tout ce qui vous gêne.',
       dl: 'Télécharger le fichier anonymisé', consent: 'J’ai relu le fichier anonymisé et je l’envoie de mon plein gré, sans obligation.',
-      s3: '3. Envoyez-le par e-mail', mail: 'Préparer l’e-mail', mailh: 'Votre messagerie s’ouvre avec un message pré-rempli : joignez le fichier téléchargé, puis envoyez.',
+      s3: '3. Envoyez-le par e-mail', mail: 'Préparer l’e-mail', mailh: 'Un clic : le fichier anonymisé se télécharge et votre messagerie s’ouvre avec un message pré-rempli. Glissez le fichier dans le message, puis envoyez.', gmail: 'Ouvrir dans Gmail', gmailh: 'Gmail dans le navigateur : brouillon pré-rempli (destinataire, objet, message) ; le fichier se télécharge aussi, glissez-le dans le brouillon.',
       privacy: 'Ce que je fais de votre fichier : il sert uniquement à améliorer Kryptax (reconnaissance des formats, tests). Il n’est jamais publié ni partagé, et je le supprime sur simple demande à la même adresse.',
       share: '📤 Envoyer avec la pièce jointe', shareh: 'Choisissez Gmail ou Mail : le fichier est déjà joint et le message pré-rempli. L’adresse sanarkor.app@gmail.com est copiée : collez-la dans « À ».', copied: 'Adresse copiée : collez-la dans « À ».', orMail: 'Ou, sans pièce jointe automatique :', to: 'Destinataire',
       close: 'Fermer', none: 'Aucun texte lisible dans ce fichier.', masked: 'éléments masqués', reading: 'Lecture du fichier…',
@@ -25,7 +25,7 @@
       s1: '1. Choose your statement (PDF, CSV or Excel)', s1h: 'It is read and anonymized in your browser: nothing is sent at this stage.',
       s2: '2. Check the anonymized result', s2h: 'Name, address, IBAN, emails, phone numbers, identifiers and wallet addresses are masked. Dates, operations and amounts are kept: they are needed to reproduce a problem. Read it before sending and delete anything you are not comfortable with.',
       dl: 'Download the anonymized file', consent: 'I have read the anonymized file and I send it of my own free will, with no obligation.',
-      s3: '3. Send it by email', mail: 'Prepare the email', mailh: 'Your email app opens with a prefilled message: attach the downloaded file, then send.',
+      s3: '3. Send it by email', mail: 'Prepare the email', mailh: 'One click: the anonymized file is downloaded and your email app opens with a prefilled message. Drag the file into the message, then send.', gmail: 'Open in Gmail', gmailh: 'Gmail in the browser: prefilled draft (recipient, subject, message); the file is downloaded too, drag it into the draft.',
       privacy: 'What I do with your file: it is only used to improve Kryptax (file formats, tests). It is never published or shared, and I delete it on request at the same address.',
       share: '📤 Send with the attachment', shareh: 'Choose Gmail or Mail: the file is already attached and the message prefilled. The address sanarkor.app@gmail.com is copied: paste it into “To”.', copied: 'Address copied: paste it into “To”.', orMail: 'Or, without an automatic attachment:', to: 'To',
       close: 'Close', none: 'No readable text in this file.', masked: 'items masked', reading: 'Reading the file…',
@@ -36,7 +36,7 @@
       s1: '1. Wählen Sie Ihren Auszug (PDF, CSV oder Excel)', s1h: 'Er wird in Ihrem Browser gelesen und anonymisiert: In diesem Schritt wird nichts gesendet.',
       s2: '2. Prüfen Sie das anonymisierte Ergebnis', s2h: 'Name, Adresse, IBAN, E-Mails, Telefonnummern, Kennungen und Wallet-Adressen werden maskiert. Daten, Vorgänge und Beträge bleiben erhalten: Sie sind nötig, um ein Problem nachzuvollziehen. Lesen Sie vor dem Senden alles durch und löschen Sie, was Sie nicht teilen möchten.',
       dl: 'Anonymisierte Datei herunterladen', consent: 'Ich habe die anonymisierte Datei gelesen und sende sie aus freiem Willen, ohne Verpflichtung.',
-      s3: '3. Per E-Mail senden', mail: 'E-Mail vorbereiten', mailh: 'Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Nachricht: Hängen Sie die heruntergeladene Datei an und senden Sie sie.',
+      s3: '3. Per E-Mail senden', mail: 'E-Mail vorbereiten', mailh: 'Ein Klick: Die anonymisierte Datei wird heruntergeladen und Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Nachricht. Ziehen Sie die Datei in die Nachricht und senden Sie sie.', gmail: 'In Gmail öffnen', gmailh: 'Gmail im Browser: vorbereiteter Entwurf (Empfänger, Betreff, Nachricht); die Datei wird ebenfalls heruntergeladen, ziehen Sie sie in den Entwurf.',
       privacy: 'Was ich mit Ihrer Datei mache: Sie dient nur zur Verbesserung von Kryptax (Dateiformate, Tests). Sie wird nie veröffentlicht oder weitergegeben, und ich lösche sie auf Anfrage an dieselbe Adresse.',
       share: '📤 Mit Anhang senden', shareh: 'Wählen Sie Gmail oder Mail: Die Datei ist bereits angehängt und die Nachricht vorbereitet. Die Adresse sanarkor.app@gmail.com ist kopiert: Fügen Sie sie bei „An“ ein.', copied: 'Adresse kopiert: Fügen Sie sie bei „An“ ein.', orMail: 'Oder ohne automatischen Anhang:', to: 'An',
       close: 'Schließen', none: 'Kein lesbarer Text in dieser Datei.', masked: 'Elemente maskiert', reading: 'Datei wird gelesen…',
@@ -107,13 +107,13 @@
     dlg.innerHTML = '<div class="kxh-in"><div class="kxh-head"><h2 id="kxhelp-t"></h2><button type="button" class="small ghost kxh-x"></button></div><p class="kxh-intro"></p><p class="kxh-free"></p>'
       + '<h3 class="kxh-s1"></h3><p class="hint kxh-s1h"></p><input type="file" class="kxh-file" accept=".pdf,.csv,.xlsx,.xls,.txt,text/csv,application/pdf">'
       + '<div class="kxh-res" hidden><h3 class="kxh-s2"></h3><p class="hint kxh-s2h"></p><p class="kxh-count"></p><textarea class="kxh-prev" rows="9" spellcheck="false"></textarea><p><button type="button" class="btn kxh-dl"></button></p>'
-      + '<label class="kxh-ok"><input type="checkbox" class="kxh-consent"> <span></span></label><h3 class="kxh-s3"></h3><div class="kxh-sharebox" hidden><p><button type="button" class="btn kxh-share" disabled></button></p><p class="hint kxh-shareh"></p><p class="kxh-copied" role="status" aria-live="polite"></p><p class="hint kxh-or"></p></div><p class="hint kxh-mailh"></p><p><a class="btn kxh-mail" aria-disabled="true"></a></p></div>'
+      + '<label class="kxh-ok"><input type="checkbox" class="kxh-consent"> <span></span></label><h3 class="kxh-s3"></h3><div class="kxh-sharebox" hidden><p><button type="button" class="btn kxh-share" disabled></button></p><p class="hint kxh-shareh"></p><p class="kxh-copied" role="status" aria-live="polite"></p><p class="hint kxh-or"></p></div><p class="hint kxh-mailh"></p><p class="kxh-mailrow"><a class="btn kxh-mail" aria-disabled="true"></a> <a class="btn ghost kxh-gmail" target="_blank" rel="noopener noreferrer" aria-disabled="true"></a></p><p class="hint kxh-gmailh"></p></div>'
       + '<p class="kxh-privacy"></p></div>';
     const q = s => dlg.querySelector(s);
     q('#kxhelp-t').textContent = T.title; q('.kxh-x').textContent = '✕'; q('.kxh-x').setAttribute('aria-label', T.close);
     q('.kxh-intro').textContent = T.intro; q('.kxh-free').textContent = T.free; q('.kxh-s1').textContent = T.s1; q('.kxh-s1h').textContent = T.s1h;
     q('.kxh-s2').textContent = T.s2; q('.kxh-s2h').textContent = T.s2h; q('.kxh-dl').textContent = T.dl; q('.kxh-ok span').textContent = T.consent;
-    q('.kxh-s3').textContent = T.s3; q('.kxh-share').textContent = T.share; q('.kxh-shareh').textContent = T.shareh; q('.kxh-or').textContent = T.orMail; q('.kxh-mailh').textContent = T.mailh; q('.kxh-mail').textContent = T.mail; q('.kxh-privacy').textContent = T.privacy;
+    q('.kxh-s3').textContent = T.s3; q('.kxh-share').textContent = T.share; q('.kxh-shareh').textContent = T.shareh; q('.kxh-or').textContent = T.orMail; q('.kxh-mailh').textContent = T.mailh; q('.kxh-gmail').textContent = T.gmail; q('.kxh-gmailh').textContent = T.gmailh; q('.kxh-mail').textContent = T.mail; q('.kxh-privacy').textContent = T.privacy;
     let outName = '', ready = false;
     const mail = q('.kxh-mail'), consent = q('.kxh-consent'), share = q('.kxh-share');
     /* v2.83 : téléphone (et navigateurs qui savent partager un fichier) : menu Partager du système, fichier déjà joint, adresse copiée */
@@ -123,9 +123,16 @@
       try { if (root.navigator.clipboard && root.navigator.clipboard.writeText) { await root.navigator.clipboard.writeText(TO); q('.kxh-copied').textContent = T.copied; } } catch (e) {}
       try { await root.navigator.share({ files: [f], title: T.subject, text: T.to + (lang === 'fr' ? ' : ' : ': ') + TO + '\n\n' + T.body.replace('{file}', outName).replace('{page}', page) }); } catch (e) {} });
     const upd = () => { const on = ready && consent.checked; q('.kxh-sharebox').hidden = !(ready && canShare()); share.disabled = !on; mail.setAttribute('aria-disabled', String(!on)); mail.classList.toggle('off', !on);
-      if (on) mail.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(T.subject) + '&body=' + encodeURIComponent(T.body.replace('{file}', outName).replace('{page}', page)); else mail.removeAttribute('href'); };
-    consent.addEventListener('change', upd);
-    mail.addEventListener('click', e => { if (mail.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+      gmail.setAttribute('aria-disabled', String(!on)); gmail.classList.toggle('off', !on);
+      if (on) { const body = T.body.replace('{file}', outName).replace('{page}', page); mail.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(T.subject) + '&body=' + encodeURIComponent(body);
+        gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(TO) + '&su=' + encodeURIComponent(T.subject) + '&body=' + encodeURIComponent(body); }
+      else { mail.removeAttribute('href'); gmail.removeAttribute('href'); } };
+    consent.addEventListener('change', upd); q('.kxh-file').addEventListener('change', () => { saved = false; });
+    const gmail = q('.kxh-gmail');
+    /* v2.83 : ordinateur sans menu Partager : un clic télécharge le fichier et ouvre la messagerie (ou Gmail dans le navigateur) */
+    let saved = false; const saveOnce = () => { if (!saved && ready) { saved = true; q('.kxh-dl').click(); } };
+    mail.addEventListener('click', e => { if (mail.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } saveOnce(); });
+    gmail.addEventListener('click', e => { if (gmail.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } saveOnce(); });
     q('.kxh-x').addEventListener('click', () => dlg.close());
     q('.kxh-file').addEventListener('change', async e => {
       const f = e.target.files && e.target.files[0]; if (!f) return; ready = false; consent.checked = false; upd(); q('.kxh-res').hidden = false; q('.kxh-count').textContent = T.reading; q('.kxh-prev').value = '';
