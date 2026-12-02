@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testswapui.js — v2.65 : interface des rapprochements (jsdom, sans navigateur). Données FICTIVES.
 // Bandeau « Résultat provisoire », compteur de cessions provisoires, « Tout confirmer comme échanges » (avec confirmation),
 // liste à confirmer visible, relevés déjà importés reconnus sans réimport.

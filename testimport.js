@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testimport.js — v2.33 : import général (relevés PDF à date en tête, CSV à plusieurs tableaux, types FR/EN, mois FR/EN, nombres FR/EN).
 // Textes ENTIÈREMENT INVENTÉS, dérivés seulement d'une structure de tableau : aucune donnée réelle, aucun nom, adresse, identifiant ni nom d'établissement.
 const F = require('./formats.js'), P = require('./pipeline.js'), E = require('./engine.js');

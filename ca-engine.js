@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - module Canada v1 (séparé des modes France, U.S.A., U.K. et Allemagne : engine.js / formats.js / pipeline.js sont seulement LUS).
    Estimation des gains et pertes en capital sur crypto-actifs pour un PARTICULIER qui investit (compte de capital), en dollars canadiens (CAD),
    par année civile. Pas une activité d'entreprise, pas l'impôt final fédéral ou provincial. Pas un conseil fiscal. Sources lues : docs/CA-RULES.md.

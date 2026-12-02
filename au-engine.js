@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - Australia module v1 (beta; separate from the France, U.S.A., U.K., Germany and Canada modes: engine.js / formats.js / pipeline.js are only READ).
    Capital gains tax (CGT) estimate on crypto assets for an Australian-resident INDIVIDUAL investor (capital account), in AUD, by income year (1 July to 30 June).
    Not a trader or a business, not the progressive income tax. Not tax advice. Sources and statuses: docs/AU-RULES.md.

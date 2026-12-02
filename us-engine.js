@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — U.S.A. module v1 (separate from the French engine; engine.js / formats.js are only READ, never changed).
    Estimate of capital gains on digital assets for a U.S. individual, from a generic USD CSV, one wallet/account.
    Not tax advice. Rules used, with their sources (checked on irs.gov, see docs/US-RULES.md):

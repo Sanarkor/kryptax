@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testreq.js — v2.74 : champs obligatoires avant le calcul (jsdom, sans navigateur). Données FICTIVES.
 // Australie : résidence fiscale (réduction de 50 %) ; U.S.A. : filing status (perte déductible, Schedule D ligne 21).
 const fs = require('fs'), R = __dirname + '/';

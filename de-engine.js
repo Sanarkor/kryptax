@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - Germany (Deutschland) module v1 (separate from the French, U.S. and U.K. engines; engine.js / formats.js / pipeline.js are only READ, never changed).
    Estimate of the figures for the German "Anlage SO" (private sales of crypto assets and income from services) for an individual, from CSV, Excel or PDF files, in EUR.
    Not tax advice. Rules used, with their sources (read on 2026-11-03, see docs/DE-RULES.md):

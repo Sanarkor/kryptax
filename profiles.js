@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — profils de plateformes (mode France) : formats d'import, conventions de frais et HYPOTHÈSES, déclarés en un seul endroit.
    v2.63 : simple déplacement de constantes déjà codées en dur (aucun résultat changé). Chaque règle porte un statut :
    - 'source'      : écrit par la plateforme (document public cité) ;

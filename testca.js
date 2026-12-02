@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Tests du module Canada v1 (données FICTIVES uniquement ; attendus calculés à la main, voir docs/CA-RULES.md). Lancer : node testca.js */
 const fs = require('fs'), C = require('./ca-engine.js');
 let ok = 0, ko = 0;

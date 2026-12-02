@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — import des lignes et préparation (devises, quantités, cours). Navigateur et Node. */
 (function (root) {
   'use strict';

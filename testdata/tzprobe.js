@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testdata/tzprobe.js <dossier> — sonde lancée par test.js sous plusieurs fuseaux (TZ) : les résultats doivent être identiques
 const E = require(process.argv[2] + '/engine.js');
 const ts = E.fromParis(2025, 11, 31, 23, 30, 0), ts2 = E.fromParis(2026, 0, 1, 0, 30, 0), ts3 = E.fromParis(2025, 5, 10, 0, 15, 0);
