@@ -721,7 +721,9 @@
       const name = f.name.toLowerCase(), data = new Uint8Array(await f.arrayBuffer()), W = typeof window !== 'undefined' ? window : root;
       let p, pdfNote = '';
       try {
-        if (/\.pdf$/.test(name) || (data[0] === 0x25 && data[1] === 0x50 && data[2] === 0x44 && data[3] === 0x46)) {
+        const anonL = W.KryptaxPipeline && W.KryptaxPipeline.anonLines ? W.KryptaxPipeline.anonLines(data) : null; // v2.84 : relevé PDF anonymisé (lignes)
+        if (anonL) p = fromPdfLines(anonL);
+        else if (/\.pdf$/.test(name) || (data[0] === 0x25 && data[1] === 0x50 && data[2] === 0x44 && data[3] === 0x46)) {
           if (!W.pdfjsLib && W.KxLib) await W.KxLib.load('pdfjs').catch(() => {}); /* v2.68 */ if (!W.pdfjsLib) { return { err: '<p class="warn">PDF reading is not available. Please reload the page.</p>' }; }
           W.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
           const doc = await W.pdfjsLib.getDocument({ data, isEvalSupported: false }).promise; let lines = [];
