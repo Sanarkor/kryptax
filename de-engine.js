@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - Germany (Deutschland) module v1 (separate from the French, U.S. and U.K. engines; engine.js / formats.js / pipeline.js are only READ, never changed).
    Estimate of the figures for the German "Anlage SO" (private sales of crypto assets and income from services) for an individual, from CSV, Excel or PDF files, in EUR.
    Not tax advice. Rules used, with their sources (read on 2026-11-03, see docs/DE-RULES.md):
@@ -361,12 +363,15 @@
     const rows = Y.disposals.map(x => [dmy(x.date), x.asset + (x.to ? T(' to ', ' in ') + x.to : ''), String(+x.qty.toPrecision(10)), String(+x.taxQty.toPrecision(10)), eur(x.taxProceeds), eur(x.taxCost), eur(x.taxFees), eur(x.gain), String(+x.exQty.toPrecision(10)), rowSt(x)].map(ascii));
     return { title: ascii(T('Kryptax Germany - Anlage SO summary (estimate)', 'Kryptax Deutschland – Zusammenfassung Anlage SO (Schätzung)')), info: info.map(ascii), head: T(['Date', 'Asset', 'Qty', 'Qty <= 1 year', 'Proceeds', 'Cost', 'Fees', 'Gain/loss', 'Qty > 1 year', 'Status'], ['Datum', 'Asset', 'Menge', 'Menge <= 1 Jahr', 'Erloes', 'Kosten', 'Gebuehren', 'Gewinn/Verlust', 'Menge > 1 Jahr', 'Status']), rows, foot: ascii(legal()) };
   }
-  function pdf(jsPDF, res, y) {
+  function pdf(jsPDF, res, y, short) { // v2.76 : short = Summen zum Übertragen; sonst ausführlich
     const D = pdfData(res, y), doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }); let yy = 40;
     const t0 = doc.text.bind(doc); doc.text = (s, ...a) => t0(Array.isArray(s) ? s.map(ascii) : ascii(s), ...a);
     doc.setFontSize(14); doc.text(D.title, 40, yy); yy += 20; doc.setFontSize(9);
     D.info.forEach(l => { doc.splitTextToSize(l, 760).forEach(s => { doc.text(s, 40, yy); yy += 12; }); });
-    if (doc.autoTable) doc.autoTable({ head: [D.head], body: D.rows, startY: yy + 6, styles: { fontSize: 8 }, margin: { left: 40, right: 40 } });
+    if (short) { yy += 6; doc.splitTextToSize(T('Short version: totals to copy only. Download the detailed PDF for every disposal (FIFO, holding period).', 'Kurzfassung: nur die Summen zum Übertragen. Laden Sie die ausführliche PDF für jede Veräußerung herunter (FIFO, Haltefrist).'), 760).forEach(s => { doc.text(s, 40, yy); yy += 12; }); }
+    else { if (doc.autoTable) doc.autoTable({ head: [D.head], body: D.rows, startY: yy + 6, styles: { fontSize: 8 }, margin: { left: 40, right: 40 } });
+      let ye = (doc.lastAutoTable ? doc.lastAutoTable.finalY : yy) + 18; const ph = doc.internal.pageSize.getHeight(), el = doc.splitTextToSize(T('How to read: each row is a disposal, matched first in, first out (FIFO). Coins held for more than one year are tax-free. Gain = proceeds - acquisition cost - fees. The €1,000 exemption limit applies to the total gain of the year (all or nothing).', 'So lesen: jede Zeile ist eine Veräußerung, zugeordnet nach FIFO (zuerst gekauft, zuerst verkauft). Coins, die länger als ein Jahr gehalten wurden, sind steuerfrei. Gewinn = Veräußerungspreis - Anschaffungskosten - Gebühren. Die Freigrenze von 1.000 € gilt für den Gesamtgewinn des Jahres (alles oder nichts).'), 760);
+      if (ye + el.length * 11 > ph - 34) { doc.addPage(); ye = 40; } doc.setFontSize(8.5); el.forEach(s => { doc.text(s, 40, ye); ye += 11; }); }
     const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.splitTextToSize(D.foot, 760).forEach((s, j, A) => doc.text(s, 40, doc.internal.pageSize.getHeight() - 14 - (A.length - 1 - j) * 9)); }
     return doc;
   }
@@ -439,14 +444,14 @@
         + `<div class="note"><b>${T('To verify', 'Zu prüfen')} (${chk.length})</b><ul>${chk.map(x => '<li>' + x + '</li>').join('')}</ul></div>`
         + `<details class="usdet" open><summary>${T('Disposals', 'Veräußerungen')} (${Y.disposals.length})</summary><div class="scroll"><table class="us8949"><tr>${T(['Date', 'Asset', 'Quantity', 'Within 1 year', 'Proceeds', 'Cost', 'Fees', 'Gain/loss', 'After 1 year (not taxable)'], ['Datum', 'Asset', 'Menge', 'Innerhalb 1 Jahr', 'Veräußerungspreis', 'Anschaffungskosten', 'Gebühren', 'Gewinn/Verlust', 'Nach 1 Jahr (nicht steuerpflichtig)']).map(h => '<th>' + h + '</th>').join('')}</tr>${tr}</table></div></details>`
         + skippedHtml()
-        + `<p class="usexp"><button type="button" id="depdf" class="btn"${W.jspdf ? '' : ' hidden'}>${T('Download PDF summary', 'PDF-Zusammenfassung herunterladen')}</button> <button type="button" id="decsv" class="btn ghost">${T('Download CSV (summary)', 'CSV herunterladen (Zusammenfassung)')}</button></p>`;
+        + `<p class="usexp"><button type="button" id="depdf" class="btn"${W.jspdf ? '' : ' hidden'}>${T('Download short PDF', 'Kurze PDF herunterladen')}</button> <button type="button" id="depdffull" class="btn"${W.jspdf ? '' : ' hidden'}>${T('Download detailed PDF', 'Ausführliche PDF herunterladen')}</button> <button type="button" id="decsv" class="btn ghost">${T('Download CSV (summary)', 'CSV herunterladen (Zusammenfassung)')}</button></p>`;
     }
     const skippedHtml = () => { const S = cur ? cur.skipped.filter(x => !x.kept) : []; return S.length ? `<p class="hint">${S.length}${T(' line' + (S.length > 1 ? 's' : '') + ' skipped: ', ' Zeile(n) übersprungen: ')}${esc(groupLinesT(S, 5).map(g => g.text).join('; '))}.</p>` : ''; };
     out.addEventListener('change', e => { if (e.target.id === 'deyear') { year = e.target.value; draw(); } });
     out.addEventListener('click', e => {
       if (!full || !year) return;
       if (e.target.id === 'decsv') save(new Blob(['\uFEFF', toCSV(full, year)], { type: 'text/csv;charset=utf-8' }), stamp(T('kryptax-de-summary', 'kryptax-de-zusammenfassung'), 'csv'));
-      if (e.target.id === 'depdf' && W.jspdf) pdf(W.jspdf.jsPDF, full, year).save(stamp(T('kryptax-de-summary', 'kryptax-de-zusammenfassung'), 'pdf'));
+      if ((e.target.id === 'depdf' || e.target.id === 'depdffull') && W.jspdf) { const s = e.target.id === 'depdf'; pdf(W.jspdf.jsPDF, full, year, s).save(stamp(s ? T('kryptax-de-summary', 'kryptax-de-zusammenfassung') : T('kryptax-de-detailed', 'kryptax-de-ausfuehrlich'), 'pdf')); }
     });
     { const hb = doc.getElementById('dehelpbtn'), hp = doc.getElementById('dehelppanel'); if (hb && hp) hb.addEventListener('click', () => { const op = hp.hidden; hp.hidden = !op; hb.setAttribute('aria-expanded', String(op)); }); }
     { const rb = doc.getElementById('dereset'); if (rb) rb.addEventListener('click', () => { if (!W.confirm(T('Reset everything? The imported files and the results on this page will be cleared.', 'Alles zurücksetzen? Die importierten Dateien und die Ergebnisse auf dieser Seite werden gelöscht.'))) return; cur = full = null; year = null; status = null; inp.value = ''; out.innerHTML = ''; files.length = 0; fmsg.innerHTML = ''; notes = []; dirtyFiles(); }); }

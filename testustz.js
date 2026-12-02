@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* node testustz.js — U.S.A. v2.51: tax-date time zone (fictitious data, expected values worked out by hand, independent of the browser zone).
    Convention (to verify, no IRS time-zone rule found for individuals): file times are read in the file zone (or the explicit UTC offset of the
    line); dates (b)/(c), tax year and the 1-year test use the chosen U.S. "tax dates" zone; automatic = file zone if U.S., else browser if U.S., else Eastern. */

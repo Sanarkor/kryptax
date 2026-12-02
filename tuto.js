@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — tutoriel par pays (v2.74) : bouton « Voir le tuto » à côté du mode d'emploi de chaque page, dans la langue de la page.
    Fenêtre par étapes (icône, titre, texte, astuce), Précédent / Suivant, flèches du clavier, Échap pour fermer. Aucun stockage, aucune requête. */
 (function (root) {
@@ -95,7 +97,62 @@
     q('.kxt-dots').innerHTML = S.map((_, k) => `<button type="button" class="kxt-dot${k === idx ? ' on' : ''}" data-i="${k}" role="tab" aria-selected="${k === idx}" aria-label="${t.step} ${k + 1}"></button>`).join('');
     const c = q('.kxt-card'); c.classList.remove('kxt-anim'); void c.offsetWidth; c.classList.add('kxt-anim');
   }
+  /* v2.77 : sur PC (≥ 1024 px), visite guidée de point en point : chaque étape met en lumière le vrai élément de la page
+     (le reste est assombri) avec une bulle d'explication à côté. « file:id » = libellé du champ fichier ; « a|b » = premier visible. */
+  const TARGETS = {
+    FR: ['file:files', 'file:files', '#validate', '#swaps:not([hidden])|#balances details|#results', '#results', '#pdfx|#results'],
+    US: ['file:usfile', '#usopts|.usopts', '#usvalidate', '#usresult', '#usresult', '#uspdfmain|#usresult'],
+    UK: ['file:ukfile', 'file:ukfile', '#ukvalidate', '#ukresult', '#ukresult', '#ukpdf|#ukresult'],
+    DE: ['file:defile', 'file:defile', '#devalidate', '#deresult', '#deresult', '#depdf|#deresult'],
+    CA: ['file:cafile', '#catz|#cataxtz', '#cavalidate', '#caresult', '#caresult', '#capdf|#caresult'],
+    AU: ['file:aufile', '#auresid', '#auvalidate', '#auresult', '#auresult', '#aupdf|#auresult']
+  };
+  const visible = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && root.getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
+  function target(doc, spec) {
+    for (const one of String(spec || '').split('|')) {
+      let e = null; if (one.startsWith('file:')) { const f = doc.getElementById(one.slice(5)); e = f && (f.closest('label') || f.closest('section') || f); } else { try { e = doc.querySelector(one); } catch (x) { e = null; } }
+      if (visible(e)) return e;
+    }
+    return null;
+  }
+  let tour = null;
+  function tourStart(doc, page, data, lang, btn) {
+    const t = L[lang], S = data.steps, specs = TARGETS[page[0]] || []; let i = 0;
+    const o = el(doc, 'div', 'kxtour'); o.setAttribute('lang', lang);
+    o.innerHTML = '<div class="kxtour-spot" aria-hidden="true"></div><div class="kxtour-pop" role="dialog" aria-modal="true" aria-labelledby="kxtour-h"><div class="kxtour-top"><span class="kxtour-ico" aria-hidden="true"></span><p class="kxt-n"></p><button type="button" class="small ghost kxt-x"></button></div><h3 id="kxtour-h" class="kxt-h"></h3><p class="kxt-p"></p><p class="kxt-tip" hidden></p><div class="kxt-dots"></div><div class="kxt-foot"><button type="button" class="ghost kxt-prev"></button><button type="button" class="btn kxt-next"></button></div></div>';
+    doc.body.appendChild(o); const q = s => o.querySelector(s), spot = q('.kxtour-spot'), pop = q('.kxtour-pop');
+    const place = () => {
+      const e = target(doc, specs[i]), vw = root.innerWidth, vh = root.innerHeight, pw = Math.min(380, vw - 32);
+      pop.style.width = pw + 'px';
+      if (!e) { spot.hidden = true; o.classList.add('kxtour-dim'); pop.style.left = Math.round((vw - pw) / 2) + 'px'; pop.style.top = Math.round(Math.max(16, (vh - pop.offsetHeight) / 2)) + 'px'; return; }
+      o.classList.remove('kxtour-dim'); spot.hidden = false; const r = e.getBoundingClientRect(), pad = 8;
+      Object.assign(spot.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + 2 * pad) + 'px', height: (r.height + 2 * pad) + 'px' });
+      const ph = pop.offsetHeight, gap = 18; let x, y;
+      if (r.right + gap + pw <= vw - 12) { x = r.right + gap; y = r.top; }
+      else if (r.left - gap - pw >= 12) { x = r.left - gap - pw; y = r.top; }
+      else { x = Math.min(Math.max(12, r.left), vw - pw - 12); y = r.bottom + gap + ph <= vh - 12 ? r.bottom + gap : Math.max(12, r.top - gap - ph); }
+      pop.style.left = Math.round(x) + 'px'; pop.style.top = Math.round(Math.min(Math.max(12, y), vh - ph - 12)) + 'px';
+    };
+    const show = k => {
+      i = Math.max(0, Math.min(S.length - 1, k)); const [ico, h, p, tip] = S[i];
+      q('.kxtour-ico').textContent = ico; q('.kxt-n').textContent = `${t.step} ${i + 1} ${t.of} ${S.length}`; q('.kxt-h').textContent = h; q('.kxt-p').textContent = p;
+      const tp = q('.kxt-tip'); tp.hidden = !tip; tp.textContent = tip ? '💡 ' + t.tip + (lang === 'fr' ? ' : ' : ': ') + tip : '';
+      q('.kxt-prev').disabled = i === 0; q('.kxt-prev').textContent = '← ' + t.prev; q('.kxt-next').textContent = i === S.length - 1 ? t.go : t.next + ' →';
+      q('.kxt-dots').innerHTML = S.map((_, n) => `<button type="button" class="kxt-dot${n === i ? ' on' : ''}" data-i="${n}" aria-label="${t.step} ${n + 1}"></button>`).join('');
+      const e = target(doc, specs[i]); if (e && e.scrollIntoView) { const r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > root.innerHeight - 70) e.scrollIntoView({ block: 'center' }); }
+      pop.classList.remove('kxt-anim'); void pop.offsetWidth; pop.classList.add('kxt-anim'); root.requestAnimationFrame(place); q('.kxt-next').focus();
+    };
+    const end = () => { root.removeEventListener('resize', place); root.removeEventListener('scroll', place, true); doc.removeEventListener('keydown', key, true); o.remove(); tour = null; if (btn && btn.focus) btn.focus(); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); end(); } else if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); } };
+    q('.kxt-x').textContent = '✕'; q('.kxt-x').setAttribute('aria-label', t.close); q('.kxt-x').addEventListener('click', end);
+    q('.kxt-prev').addEventListener('click', () => show(i - 1)); q('.kxt-next').addEventListener('click', () => { if (i < S.length - 1) show(i + 1); else end(); });
+    q('.kxt-dots').addEventListener('click', e => { const d = e.target.closest('[data-i]'); if (d) show(+d.dataset.i); });
+    root.addEventListener('resize', place); root.addEventListener('scroll', place, true); doc.addEventListener('keydown', key, true);
+    tour = { end }; show(0);
+  }
   function open(doc, page, btn) {
+    if (tour) tour.end();
+    { const lang0 = langOf(doc, page[2], page[3]), d0 = pick(page[0], lang0); if (d0 && root.matchMedia && root.matchMedia('(min-width: 1024px)').matches) return tourStart(doc, page, d0, lang0, btn); }
     if (!dlg) build(doc); const lang = langOf(doc, page[2], page[3]), data = pick(page[0], lang), t = L[lang]; if (!data) return;
     cur = { data, lang, file: (page[0] === 'FR' ? '' : page[0].toLowerCase()) + (page[0] === 'FR' ? 'files' : 'file') }; opener = btn;
     dlg.setAttribute('lang', lang); dlg.querySelector('.kxt-flag').textContent = data.flag; dlg.querySelector('.kxt-title').textContent = t.title + ' — ' + data.name;
@@ -112,7 +169,7 @@
       const sec = page[2] && doc.getElementById(page[2]); if (sec && root.MutationObserver) new root.MutationObserver(label).observe(sec, { attributes: true, attributeFilter: ['lang'] });
     }
   }
-  const api = { T, L, PAGES, pick, langOf };
+  const api = { T, L, PAGES, TARGETS, pick, langOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.KryptaxTuto = api; if (root.document) { if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', () => mount(root.document)); else mount(root.document); } }
 })(this);

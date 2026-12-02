@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testprofiles.js — v2.63 : profils de plateformes (profiles.js), un bloc de tests indépendant par profil. Données FICTIVES uniquement.
 const R = require('./profiles.js'), F = require('./formats.js'), P = require('./pipeline.js'), E = require('./engine.js'), fs = require('fs');
 let ok = true, n = 0; const chk = (c, m) => { n++; ok = ok && !!c; console.log((c ? 'OK  ' : 'ÉCHEC ') + m); };

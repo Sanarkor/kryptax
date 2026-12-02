@@ -1,0 +1,9 @@
+
+Transactions
+User,00000000-0000-0000-0000-000000000000
+ID,Timestamp,Transaction Type,Asset,Quantity Transacted,Price Currency,Price at Transaction,Subtotal,Total (inclusive of fees and/or spread),Fees and/or Spread,Notes
+cbf-1,2026-01-12 10:00:00 UTC,Buy,SOL,10,EUR,€120.00,€1200.00,€1218.00,€18.00,Bought 10 SOL for €1218.00 EUR
+cbf-2,2026-02-12 10:00:00 UTC,Staking Income,SOL,0.08,EUR,€130.00,€10.40,€10.40,€0.00,
+cbf-3,2026-03-12 10:00:00 UTC,Staking Income,SOL,0.07,EUR,€140.00,€9.80,€9.80,€0.00,
+cbf-4,2026-05-12 10:00:00 UTC,Sell,SOL,-4,EUR,€150.00,€600.00,€591.00,€9.00,Sold 4 SOL for €591.00 EUR
+cbf-5,2026-11-02 10:00:00 UTC,Sell,SOL,-6.15,EUR,€100.00,€615.00,€605.78,€9.22,Sold 6.15 SOL for €605.78 EUR

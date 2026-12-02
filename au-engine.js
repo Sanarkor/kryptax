@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - Australia module v1 (beta; separate from the France, U.S.A., U.K., Germany and Canada modes: engine.js / formats.js / pipeline.js are only READ).
    Capital gains tax (CGT) estimate on crypto assets for an Australian-resident INDIVIDUAL investor (capital account), in AUD, by income year (1 July to 30 June).
    Not a trader or a business, not the progressive income tax. Not tax advice. Sources and statuses: docs/AU-RULES.md.
@@ -363,12 +365,15 @@
     const rows = Y.parcels.map(p => [dmy(p.date), p.asset, String(p.qty), p.acqDate == null ? 'unknown' : dmy(p.acqDate), p.discount ? 'yes' : 'no', C(p.proceeds), C(p.cost), C(p.fees), p.gain == null ? 'to verify' : C(p.gain), p.status === 'ok' ? (p.wash ? 'possible wash sale' : '') : p.status].map(ascii));
     return { title: ascii('Kryptax Australia - crypto CGT summary ' + Y.label + ' (estimate, amounts in AUD)'), info: info.map(ascii), head: ['Disposed', 'Asset', 'Qty', 'Acquired', '12 mo', 'Proceeds (AUD)', 'Cost base (AUD)', 'Costs (AUD)', 'Gain/loss (AUD)', 'Status'], rows, foot: ascii(LEGAL) };
   }
-  function pdf(jsPDF, res, fy, o) {
+  function pdf(jsPDF, res, fy, o, short) { // v2.76 : short = CGT summary only; otherwise detailed (every parcel + how to read)
     const D = pdfData(res, fy, o), doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }); let yy = 40;
     const t0 = doc.text.bind(doc); doc.text = (s, ...a) => t0(Array.isArray(s) ? s.map(ascii) : ascii(s), ...a);
     doc.setFontSize(14); doc.text(D.title, 40, yy); yy += 20; doc.setFontSize(9);
     D.info.forEach(l => { doc.splitTextToSize(l, 760).forEach(s => { if (yy > 560) { doc.addPage(); yy = 40; } doc.text(s, 40, yy); yy += 12; }); });
-    if (doc.autoTable) doc.autoTable({ head: [D.head], body: D.rows, startY: yy + 6, styles: { fontSize: 7 }, margin: { left: 40, right: 40 } });
+    if (short) { yy += 6; doc.splitTextToSize('Short version: CGT summary only. Download the detailed PDF for every parcel disposed of (12 months, discount).', 760).forEach(s => { doc.text(s, 40, yy); yy += 12; }); }
+    else { if (doc.autoTable) doc.autoTable({ head: [D.head], body: D.rows, startY: yy + 6, styles: { fontSize: 7 }, margin: { left: 40, right: 40 } });
+      let ye = (doc.lastAutoTable ? doc.lastAutoTable.finalY : yy) + 18; const ph = doc.internal.pageSize.getHeight(), el = doc.splitTextToSize('How to read: each row is a parcel disposed of, matched first in, first out for each token. The cost base includes fees. A parcel held at least 12 months (not counting the day bought and the day sold) is eligible for the 50% discount if you are a resident. Current-year losses apply first, then prior-year losses, then the discount.', 760);
+      if (ye + el.length * 11 > ph - 34) { doc.addPage(); ye = 40; } doc.setFontSize(8.5); el.forEach(s => { doc.text(s, 40, ye); ye += 11; }); }
     const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.text(D.foot, 40, doc.internal.pageSize.getHeight() - 20); }
     return doc;
   }
@@ -433,13 +438,13 @@
         + `<details class="usdet" open><summary>Parcels disposed (${Y.parcels.length})</summary><div class="scroll"><table class="us8949"><tr><th>Disposed</th><th>Asset</th><th>Quantity</th><th>Acquired</th><th>12 months</th><th>Proceeds (AUD)</th><th>Cost base (AUD)</th><th>Costs (AUD)</th><th>Gain/loss (AUD)</th></tr>${tr}</table></div></details>`
         + `<details class="usdet"><summary>Holdings at 30 June ${Y.fy + 1} (${inv.length})</summary><div class="scroll"><table class="us8949"><tr><th>Asset</th><th>Quantity</th><th>Cost base (AUD)</th><th>Parcels</th><th>Oldest</th></tr>${inv.map(x => `<tr class="${x.cost == null ? 'tv' : ''}"><td>${esc(x.asset)}</td><td>${x.qty}</td><td>${x.cost == null ? 'unknown - to verify' : aud(x.cost)}</td><td>${x.parcels}</td><td>${dmy(x.oldest)}</td></tr>`).join('')}</table></div></details>`
         + skippedHtml() + (cur.platform ? `<p class="hint" id="auplatform">Recognised format: ${esc(cur.platform)}. Amounts in their own currency, converted to AUD; token swaps and rewards without a value in the file — to verify.</p>` : '')
-        + `<p class="usexp"><button type="button" id="aupdf" class="btn"${W.jspdf && !Y.blocked ? '' : ' hidden'}>Download PDF</button> <button type="button" id="aucsv" class="btn ghost"${Y.blocked ? ' hidden' : ''}>Download CSV</button></p>`;
+        + `<p class="usexp"><button type="button" id="aupdf" class="btn"${W.jspdf && !Y.blocked ? '' : ' hidden'}>Download short PDF</button> <button type="button" id="aupdffull" class="btn"${W.jspdf && !Y.blocked ? '' : ' hidden'}>Download detailed PDF</button> <button type="button" id="aucsv" class="btn ghost"${Y.blocked ? ' hidden' : ''}>Download CSV</button></p>`;
     }
     const skippedHtml = () => { const S = cur ? cur.skipped.filter(x => !x.kept) : []; return S.length ? `<p class="hint">${S.length} line${S.length > 1 ? 's' : ''} ignored: ${esc(groupLines(S, 5).map(g => g.text).join('; '))}.</p>` : ''; };
     out.addEventListener('change', e => { if (e.target.id === 'auyear') { year = e.target.value; draw(); } });
     out.addEventListener('click', e => { if (!full || !year) return;
       if (e.target.id === 'aucsv') save(new Blob(['\uFEFF', toCSV(full, year, opts())], { type: 'text/csv;charset=utf-8' }), fileName(year, 'csv'));
-      if (e.target.id === 'aupdf' && W.jspdf) pdf(W.jspdf.jsPDF, full, year, opts()).save(fileName(year, 'pdf')); });
+      if ((e.target.id === 'aupdf' || e.target.id === 'aupdffull') && W.jspdf) { const s = e.target.id === 'aupdf'; pdf(W.jspdf.jsPDF, full, year, opts(), s).save(s ? fileName(year, 'pdf') : fileName(year, 'pdf').replace('kryptax-australia-', 'kryptax-australia-detailed-')); } });
     { const hb = doc.getElementById('auhelpbtn'), hp = doc.getElementById('auhelppanel'); if (hb && hp) hb.addEventListener('click', () => { const op = hp.hidden; hp.hidden = !op; hb.setAttribute('aria-expanded', String(op)); }); }
     const zone = doc.getElementById('auimp');
     if (zone) { const has = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');

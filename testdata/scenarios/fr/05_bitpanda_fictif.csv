@@ -1,0 +1,8 @@
+Bitpanda transaction history
+Created at,2026-11-01
+User,fictif@example.invalid
+"Transaction ID",Timestamp,"Transaction Type",In/Out,"Amount Fiat",Fiat,"Amount Asset",Asset,"Asset market price","Asset market price currency","Asset class","Product ID",Fee,"Fee asset",Spread,"Spread Currency","Tax Fiat"
+TF-0001,2026-01-08T10:00:00+01:00,deposit,incoming,1000.00,EUR,-,EUR,-,-,Fiat,-,-,-,-,-,-
+TF-0002,2026-01-09T10:00:00+01:00,buy,outgoing,600.00,EUR,0.01000000,BTC,60000.00,EUR,Cryptocurrency,1,-,-,3.00,EUR,-
+TF-0003,2026-03-09T10:00:00+01:00,reward,incoming,0.65,EUR,0.00001000,BTC,65000.00,EUR,Cryptocurrency,1,-,-,-,-,-
+TF-0004,2026-08-09T10:00:00+02:00,sell,incoming,707.07,EUR,0.01001000,BTC,70700.00,EUR,Cryptocurrency,1,-,-,3.50,EUR,-

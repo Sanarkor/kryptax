@@ -1,3 +1,5 @@
+/* Required Notice: Copyright 2026 Damien K. Metzler
+   Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testswaprevolut.js — v2.65 : relevé Revolut, échanges crypto→crypto reconnus sans question quand la preuve est forte
 // (même seconde, même relevé, correspondance unique, journal en devises présent sans ligne « Vente de / Achat de »). Données FICTIVES.
 const E = require('./engine.js'); let ok = true, n = 0;
