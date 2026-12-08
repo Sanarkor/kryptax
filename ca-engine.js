@@ -477,7 +477,7 @@
         if (!keep.has(k)) keep.set(k, attr ? el.getAttribute(attr) : el.innerHTML); const v = LANG === 'en' ? en : keep.get(k); if (attr) el.setAttribute(attr, v); else el.innerHTML = v; });
       box.lang = LANG; const sw = doc.getElementById('calang'); if (sw) { sw.setAttribute('aria-label', T('Langue', 'Language')); sw.querySelectorAll('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG ? 'true' : 'false')); } };
     { let l = 'fr'; try { l = W.localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'fr'; } catch (x) {} setLang(l); } // français par défaut ; anglais seulement si choisi (clé propre au Canada)
-    const save = (blob, fn) => { const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+    const save = (blob, fn) => { const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); if (/\.pdf$/i.test(fn)) { a.target = '_blank'; a.rel = 'noopener'; } a.download = fn; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); };
     // v2.54 : un changement de fuseau après validation efface résultats, années et taux ; revalidation explicite exigée
     let stale = false, dupNote = 0;
     const staleHtml = () => '<p class="warn" id="castale">' + T('Fuseau modifié : les résultats, les années et les taux de change précédents sont effacés. Cliquez sur « Valider les imports » pour recalculer avec le nouveau fuseau.', 'Time zone changed: the previous results, years and exchange rates are cleared. Click "Confirm imports" to recompute with the new time zone.') + '</p>';

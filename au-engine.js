@@ -411,7 +411,7 @@
     if (taxSel) taxSel.addEventListener('change', () => { taxChoice = taxSel.value; staleTz(); });
     if (resSel) resSel.addEventListener('change', () => { if (cur) draw(); });
     if (priorIn) priorIn.addEventListener('input', () => { if (cur) draw(); });
-    const save = (blob, fn) => { const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+    const save = (blob, fn) => { const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); if (/\.pdf$/i.test(fn)) { a.target = '_blank'; a.rel = 'noopener'; } a.download = fn; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); };
     function calc() { const tx = taxNow(); calcTz = tx; full = compute(cur.txs, { fileTz, taxTz: tx.tz }); full.fx = cur.fx; full.skipped = cur.skipped; full.assumedAud = cur.assumedAud; full.stable = cur.stable; api.computeCount = (api.computeCount || 0) + 1; }
     function draw() {
       if (!cur) { out.innerHTML = stale ? staleHtml() : ''; return; }

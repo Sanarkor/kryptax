@@ -181,7 +181,7 @@
       } catch (x) { q('.kxh-count').textContent = T.none; }
     });
     q('.kxh-dl').addEventListener('click', () => { if (!ready) return; const b = blob(), a = doc.createElement('a');
-      a.href = URL.createObjectURL(b); a.download = outName; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
+      a.href = URL.createObjectURL(b); if (pdfBlob) { a.target = '_blank'; a.rel = 'noopener'; } a.download = outName; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
   /* v2.82 : bouton à côté de « Bêta » dans le bandeau de chaque pays en bêta (remis si le bandeau est réécrit au changement de langue) ;
