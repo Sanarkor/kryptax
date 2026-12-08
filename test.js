@@ -413,6 +413,8 @@ E.setSwapChoices({});
     eq(['calc', 'imports', 'holders', 'import', 'cours', 'estime'].every(k => A.includes("k: '" + k + "'")) ? 1 : 0, 1, 'PDF : 6 causes bloquantes');
     eq(/#pdfx\.off\{/.test(C) && /aria-disabled/.test(A) ? 1 : 0, 1, 'PDF : bouton grisé + aria-disabled');
     }
+  { const ih = require('fs').readFileSync(__dirname + '/index.html', 'utf8'), AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8'), C = require('fs').readFileSync(__dirname + '/style.css', 'utf8');
+    eq(/<p class="sub2">[^<]*<\/p><p class="kxsafe" id="kxsafe">🔒 À l’heure des cyberattaques[^<]*sans rien transmettre à aucun organisme[^<]*<\/p><\/header>/.test(ih) && /\['#kxsafe', '🔒 In an age of cyberattacks/.test(AP) && /\['#kxsafe', '🔒 In Zeiten von Cyberangriffen/.test(AP) && /header \.kxsafe\{/.test(C) ? 1 : 0, 1, 'v2.89 : bandeau sécurité visible sous le sous-titre (FR, EN, DE)'); }
   { const pv = (require('fs').readFileSync(__dirname + '/index.html', 'utf8').match(/<dialog id="privacy"[\s\S]*?<\/dialog>/) || [''])[0];
     eq(!/pub vidéo|régie/i.test(pv) && !/pas de publicité/.test(pv) && /annonce peut s'afficher au calcul \(résultat flouté jusqu'à sa fermeture\) ou à la génération d'un PDF : pendant la bêta, toutes les annonces sont fictives/.test(pv) && /sans cookie ni traceur/.test(pv) && /ne reçoit aucune de vos données/.test(pv) && !new RegExp(['rev', 'olut'].join(''), 'i').test(pv) ? 1 : 0, 1, 'Vie privée : annonce intégrée décrite honnêtement (v2.79 : sans cookie, sans traceur, aucune donnée)'); }
   { const ih = require('fs').readFileSync(__dirname + '/index.html', 'utf8'), C = require('fs').readFileSync(__dirname + '/style.css', 'utf8'), AP = require('fs').readFileSync(__dirname + '/app.js', 'utf8');
@@ -441,7 +443,7 @@ E.setSwapChoices({});
   }
   const app = require('fs').readFileSync(__dirname + '/app.js', 'utf8');
   eq(/id="csv"|id="xlsx"/.test(app) ? 1 : 0, 0, 'Interface : export PDF seul (CSV et xlsx retirés)');
-  eq(/isUnlocked|cadenas|🔒/.test(app) ? 1 : 0, 0, 'PDF sans verrou');
+  eq(/isUnlocked|cadenas|🔒/.test(app.replace(/\['#kxsafe', '🔒/g, '')) ? 1 : 0, 0, 'PDF sans verrou');
   { const ih = require('fs').readFileSync(__dirname + '/index.html', 'utf8'), d = (ih.match(/<dialog id="donepop"[\s\S]*?<\/dialog>/) || [''])[0];
     eq(/Formulaire 2086 généré avec succès/.test(d) && /id="donego"[^>]*>Voir mon formulaire/.test(d) && /aria-live="polite"/.test(d) && /id="doneclose"/.test(d) && !/style=|<script/.test(d) ? 1 : 0, 1, 'Popup de fin : titre, bouton résultats, croix, aria-live, sans inline');
     eq(/scheduleAuto\(failed\); if \(!failed\) showDone\(\);/.test(app) && /end\(ok\) \{ clearInterval\(timer\); if \(!ok\) \{ live = false;/.test(app) && /const fin = \(\) => \{ fin0 = performance\.now\(\);/.test(app) && /if \(live && /.test(app) ? 1 : 0, 1, 'Fin de calcul : cadre de chargement retiré, popup seulement si réussi'); }

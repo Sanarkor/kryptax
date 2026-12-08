@@ -633,3 +633,10 @@ select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:
 .kxfrbar .kxhelpbeta,.kxfrbar .kxhelpbtn{display:inline-block;margin:0 8px 2px 0;vertical-align:1px}
 @media (min-width:1024px){.kxfrbar{max-width:var(--kx-w);padding:0 var(--kx-pad);margin:-10px auto 14px}}
 @media print{.kxfrbar{display:none!important}}
+
+/* v2.89 : bandeau sécurité sous le sous-titre, bien visible dans toutes les langues */
+header .kxsafe{margin:10px 0 0;padding:7px 12px;border:1px solid rgba(52,211,153,.45);border-left:4px solid #34d399;border-radius:10px;background:rgba(16,185,129,.1);color:var(--text,#e2e8f0);font-size:.86em;font-weight:600;line-height:1.45;max-width:100%;overflow-wrap:break-word}
+@media (min-width:1024px){header .kxsafe{grid-column:2/span 3;grid-row:4;margin:8px 0 0;font-size:.88em}}
+:root[data-theme="light"] header .kxsafe{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;border-left-color:#059669}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) header .kxsafe{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;border-left-color:#059669}}
+@media print{header .kxsafe{display:none}}

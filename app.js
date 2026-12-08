@@ -12,7 +12,7 @@
   /* Boutons FRANCE / U.S.A. (en-tête) : U.S.A. = page en construction en anglais, sans aucune référence fiscale française ; FRANCE reste inchangé.
      EN : [sélecteur, texte anglais | null = masqué en U.S.A.]. Le texte français d'origine est gardé et restauré au retour en FRANCE. */
   const EN = [
-    ['header .sub', 'Form 8949 & Schedule D for U.S. crypto taxes (estimate)'], ['header .sub2', 'Free, source-available and anonymous: keep full control of your data.'],
+    ['header .sub', 'Form 8949 & Schedule D for U.S. crypto taxes (estimate)'], ['header .sub2', 'Free, source-available and anonymous: keep full control of your data.'], ['#kxsafe', '🔒 In an age of cyberattacks and data leaks, your statements never leave your device: Kryptax does every calculation and builds your PDF in your browser, with no account and no server, sharing nothing with any organization. And anyone can check its code.'],
     ['.regions', null, 'aria-label', 'Country'],
     ['footer .law', null], ['footer .disclaim', 'Kryptax is a free, source-available tool. It is not tax, financial or legal advice. You remain solely responsible for checking your data.'],
     ['#whyopen .fl', 'Why Kryptax?'], ['#whyopen .fs', 'Why?'],
@@ -58,7 +58,7 @@
         if (en === null) { if (!attr) el.hidden = u ? true : k.hid; continue; }
         el.innerHTML = u ? (gH || en) : k.h; } };
     /* v2.46: German texts of the shared parts, used only on the Germany page when its language is German (kx-de-lang); France, U.S.A. and U.K. unchanged. */
-    const DEG = new Map([['header .sub2', 'Kostenlos, Quellcode verfügbar und anonym: Sie behalten die volle Kontrolle über Ihre Daten.'], ['.regions|aria-label', 'Land'],
+    const DEG = new Map([['header .sub2', 'Kostenlos, Quellcode verfügbar und anonym: Sie behalten die volle Kontrolle über Ihre Daten.'], ['#kxsafe', '🔒 In Zeiten von Cyberangriffen und Datenlecks verlassen Ihre Auszüge nie Ihr Gerät: Kryptax rechnet alles und erstellt Ihr PDF in Ihrem Browser, ohne Konto und ohne Server, und gibt nichts an irgendeine Stelle weiter. Und jeder kann den Code prüfen.'], ['.regions|aria-label', 'Land'],
       ['footer .disclaim', 'Kryptax ist ein kostenloses Werkzeug mit verfügbarem Quellcode. Es ist keine Steuer-, Finanz- oder Rechtsberatung. Sie bleiben allein verantwortlich für die Prüfung Ihrer Daten.'],
       ['#whyopen .fl', 'Warum Kryptax?'], ['#whyopen .fs', 'Warum?'], ['#kofi2 > span', '☕ Kryptax unterstützen 🙏'], ['#kofi2|aria-label', 'Kryptax unterstützen, danke'],
       ['#whyclose|aria-label', 'Schließen'], ['#whytitle', 'Warum ich Kryptax gebaut habe'],
