@@ -12,7 +12,7 @@
   /* Boutons FRANCE / U.S.A. (en-tête) : U.S.A. = page en construction en anglais, sans aucune référence fiscale française ; FRANCE reste inchangé.
      EN : [sélecteur, texte anglais | null = masqué en U.S.A.]. Le texte français d'origine est gardé et restauré au retour en FRANCE. */
   const EN = [
-    ['header .sub', 'Form 8949 & Schedule D for U.S. crypto taxes (estimate)'], ['header .sub2', 'Free, source-available and anonymous: keep full control of your data.'], ['#kxsafe-h', 'Your statements never leave your device'], ['#kxsafe-p', 'In an age of cyberattacks and data leaks, Kryptax does every calculation and builds your PDF in your browser: no account, no server, nothing shared with any organization. And anyone can check its code.'],
+    ['header .sub', 'Form 8949 & Schedule D for U.S. crypto taxes (estimate)'], ['header .sub2', 'Free, source-available and anonymous: keep full control of your data.'], ['#kxsafe-h', 'Your statements never leave your device'], ['#kxsafe-p', 'In an age of cyberattacks and data leaks, Kryptax does every calculation and builds your PDF in your browser: no account, no server, nothing shared with any organization. And anyone can check its code.'], ['#kxpc', '💻 Tip: Kryptax works well on a phone, but it is even more comfortable on a computer (bigger screen, files easier to find).'],
     ['.regions', null, 'aria-label', 'Country'],
     ['footer .law', null], ['footer .disclaim', 'Kryptax is a free, source-available tool. It is not tax, financial or legal advice. You remain solely responsible for checking your data.'],
     ['#whyopen .fl', 'Why Kryptax?'], ['#whyopen .fs', 'Why?'],
@@ -58,7 +58,7 @@
         if (en === null) { if (!attr) el.hidden = u ? true : k.hid; continue; }
         el.innerHTML = u ? (gH || en) : k.h; } };
     /* v2.46: German texts of the shared parts, used only on the Germany page when its language is German (kx-de-lang); France, U.S.A. and U.K. unchanged. */
-    const DEG = new Map([['header .sub2', 'Kostenlos, Quellcode verfügbar und anonym: Sie behalten die volle Kontrolle über Ihre Daten.'], ['#kxsafe-h', 'Ihre Auszüge verlassen nie Ihr Gerät'], ['#kxsafe-p', 'In Zeiten von Cyberangriffen und Datenlecks rechnet Kryptax alles und erstellt Ihr PDF in Ihrem Browser: ohne Konto und ohne Server, ohne etwas an irgendeine Stelle weiterzugeben. Und jeder kann den Code prüfen.'], ['.regions|aria-label', 'Land'],
+    const DEG = new Map([['header .sub2', 'Kostenlos, Quellcode verfügbar und anonym: Sie behalten die volle Kontrolle über Ihre Daten.'], ['#kxsafe-h', 'Ihre Auszüge verlassen nie Ihr Gerät'], ['#kxsafe-p', 'In Zeiten von Cyberangriffen und Datenlecks rechnet Kryptax alles und erstellt Ihr PDF in Ihrem Browser: ohne Konto und ohne Server, ohne etwas an irgendeine Stelle weiterzugeben. Und jeder kann den Code prüfen.'], ['#kxpc', '💻 Tipp: Kryptax funktioniert gut auf dem Handy, ist am Computer aber noch angenehmer (größerer Bildschirm, Dateien leichter zu finden).'], ['.regions|aria-label', 'Land'],
       ['footer .disclaim', 'Kryptax ist ein kostenloses Werkzeug mit verfügbarem Quellcode. Es ist keine Steuer-, Finanz- oder Rechtsberatung. Sie bleiben allein verantwortlich für die Prüfung Ihrer Daten.'],
       ['#whyopen .fl', 'Warum Kryptax?'], ['#whyopen .fs', 'Warum?'], ['#kofi2 > span', '🍺 Kryptax unterstützen'], ['#kofi2|aria-label', 'Kryptax unterstützen, danke'],
       ['#whyclose|aria-label', 'Schließen'], ['#whytitle', 'Warum ich Kryptax gebaut habe'],
