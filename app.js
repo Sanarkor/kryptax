@@ -878,7 +878,9 @@
     const a = document.createElement('a'); a.href = pvUrl; a.target = '_blank'; a.rel = 'noopener'; a.download = pvName; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); window.__kxPdfSaved = (window.__kxPdfSaved || 0) + 1;
   }
   { const a = $('#pvsimple'), b = $('#pvfull'); if (a && b) { a.onclick = () => { if (pvFull) { pdfBusy = false; downloadPdf(false); } }; b.onclick = () => { if (!pvFull) { pdfBusy = false; downloadPdf(true); } }; } }
-  { const d = $('#pdfview'); if (d) { $('#pvsave').onclick = savePdf; $('#pvclose').onclick = () => { if (d.close) d.close(); else d.removeAttribute('open'); const p = $('#pdfx'); if (p) p.focus(); }; } }
+  { const d = $('#pdfview'); if (d) { $('#pvsave').onclick = savePdf; const pvx = () => { if (d.close) d.close(); else d.removeAttribute('open'); const p = $('#pdfx'); if (p) p.focus(); };
+    $('#pvclose').onclick = pvx; const bk = $('#pvback'); if (bk) bk.onclick = pvx;
+    d.addEventListener('click', e => { if (e.target === d) pvx(); }); } } /* v2.99 : aperçu en fenêtre sur PC, fermeture visible (« ✕ Fermer », « ← Retour au résultat », clic à côté, Échap) */
   // Seul point de génération du PDF : refuse s’il reste une erreur et ignore un double clic
   function downloadPdf(full) { // v2.76 : full = version complète avec explications ; sinon formulaire 2086 seul
     const b = currentBlockers(); pdfState();
