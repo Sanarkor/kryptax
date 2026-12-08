@@ -17,6 +17,8 @@ Chaque page a un bouton **« Voir le tuto »** (« See the tutorial », « Tutor
 
 En ligne : https://sanarkor.github.io/kryptax/
 
+Gratuit, avec une annonce à la génération des PDF (fictive pendant la bêta, voir [Annonce](#annonce-v279-v287--pub-fictive-pendant-la-bêta)) et des dons facultatifs sur Ko-fi.
+
 > ⚠️ **Kryptax est un outil gratuit, à code source disponible, d'aide au calcul. Il ne constitue en aucun cas, dans aucun pays, un conseil fiscal, financier ou juridique officiel. L'utilisateur demeure seul responsable de la vérification de ses données et de sa déclaration auprès de l'administration fiscale.**
 
 Licence : [PolyForm Noncommercial 1.0.0](LICENSE). Logiciel fourni « tel quel », sans garantie.
@@ -60,8 +62,8 @@ Les conventions propres à chaque plateforme (formats d'import, frais, règles v
 - **Calcul** : court terme si détenu 1 an ou moins, long terme au-delà ; revenus (staking, airdrops, intérêts) listés à part ; lignes sans coût ou sans valeur « à vérifier », hors totaux. Pas de calcul d'impôt, pas de wash sale, pas d'impôts d'État.
 - **Exports** : PDF (tableaux Form 8949 et Schedule D sur une page à part), CSV lisible par un tableur et Excel (.xlsx).
 
-## Annonce (v2.79)
-Une annonce peut s'afficher **pendant le calcul**, après le bouton de validation de chaque pays : le résultat reste masqué derrière jusqu'à ce qu'on la passe (possible après 5 secondes), au plus une fois toutes les 10 minutes. Elle est **intégrée à la page** (`ads.js` : texte, lien et image facultative hébergés dans le dépôt) : aucune régie, aucun script externe, aucun cookie, aucun traceur, aucune donnée transmise. Pour une annonce de partenaire, remplacer le contenu de `ADS` dans `ads.js`.
+## Annonce (v2.79, v2.87 : pub fictive pendant la bêta)
+Kryptax est gratuit, mais **pas sans publicité** : une annonce peut s'afficher **à la génération d'un PDF**, dans chaque pays. Le PDF est produit quand on la ferme (possible après 5 secondes), au plus une annonce toutes les 10 minutes ; son bouton reste inactif pendant le décompte. **Pendant la bêta, toutes les annonces sont fictives** (« Pub fictive », « Mock ad », « Fiktive Werbung ») : aucune marque réelle, aucun lien. Elle est **intégrée à la page** (`ads.js` : texte et image facultative hébergés dans le dépôt) : aucune régie, aucun script externe, aucun cookie, aucun traceur, aucune donnée transmise. Pour une vraie annonce plus tard, remplacer le contenu de `ADS` dans `ads.js` (et lui donner une `url`).
 
 ## Confidentialité et stockage local
 Rien n'est envoyé. Par défaut, le navigateur **conserve en localStorage, sans limite de durée** les données qui évitent de tout réimporter :
