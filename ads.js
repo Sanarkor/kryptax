@@ -33,7 +33,7 @@
     if (!dlg) { dlg = doc.createElement('dialog'); dlg.className = 'kxad'; dlg.id = 'kxad'; dlg.setAttribute('aria-labelledby', 'kxad-t'); doc.body.appendChild(dlg);
       dlg.addEventListener('cancel', e => { if (dlg.dataset.ready !== '1') e.preventDefault(); else finish(); }); } // Échap seulement quand on peut passer
     dlg.setAttribute('lang', lang); dlg.dataset.ready = '0';
-    dlg.innerHTML = '<div class="kxad-in"><p class="kxad-lab"></p>' + (A.img ? '<img class="kxad-img" alt="">' : '<div class="kxad-ico" aria-hidden="true">☕</div>')
+    dlg.innerHTML = '<div class="kxad-in"><p class="kxad-lab"></p>' + (A.img ? '<img class="kxad-img" alt="">' : '<div class="kxad-ico" aria-hidden="true">📣</div>')
       + '<h2 id="kxad-t" class="kxad-t"></h2><p class="kxad-p"></p><p class="kxad-cta">' + (A.url ? '<a class="btn kxad-go" target="_blank" rel="sponsored noopener noreferrer" aria-disabled="true"></a>' : '<button type="button" class="btn kxad-go" disabled></button>') + '</p>'
       + '<div class="kxad-bar"><span class="kxad-wait"></span><button type="button" class="kxad-skip" disabled></button></div><p class="kxad-note"></p></div>';
     const q = s => dlg.querySelector(s);
