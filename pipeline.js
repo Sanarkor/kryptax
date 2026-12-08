@@ -652,19 +652,30 @@
     if (src.minute && opt.minute !== false) {
       const seen = new Set(), todo = base.filter(n => !n.rec && hasTime(n.ts)).map(n => ({ asset: n.asset, ts: n.ts, k: minKey(n.asset, n.ts) }))
         .filter(n => typeof cache[n.k] !== 'number' && cache[n.k + 'x'] == null && !seen.has(n.k) && seen.add(n.k)).slice(0, opt.maxMinute != null ? opt.maxMinute : 400);
+      { /* v2.99 : même ensemble, ordre « à tour de rôle » entre actifs, les moins nombreux d'abord : les sources restent mêlées et chaque petit actif se termine tôt (son contrôle part aussitôt) */
+        const gr = {}; for (const n of todo) (gr[n.asset] = gr[n.asset] || []).push(n);
+        const G = Object.values(gr).sort((u, v) => u.length - v.length || (u[0].asset < v[0].asset ? -1 : 1)); todo.length = 0;
+        for (let r = 0; G.some(g => g.length > r); r++) for (const g of G) if (g.length > r) todo.push(g[r]); }
       let dm = 0; const got = {}; uCT += todo.length + (src.prefetchMinutes && todo.length > 1 ? 1 : 0); unit('cours', uC, uCT);
+      /* v2.99 : contrôle croisé DefiLlama lancé pour chaque actif dès que ses cours minute sont tous connus, pendant que les autres actifs se chargent
+         (mêmes appels, mêmes points, même médiane : résultat identique ; seule l'attente en fin de calcul disparaît). Au plus 2 contrôles à la fois, comme avant. */
+      const chk = !!(src.checkPts && opt.check !== false), left = {}; for (const n of todo) left[n.asset] = (left[n.asset] || 0) + 1;
+      if (chk) { uCT += Object.keys(left).length; unit('cours', uC, uCT); }
+      const checks = [], waitQ = []; let running = 0;
+      const slot = () => running < 2 ? (running++, Promise.resolve()) : new Promise(r => waitQ.push(r)), free = () => { const r = waitQ.shift(); if (r) r(); else running--; };
+      const checkAsset = async a => {
+        if (!got[a]) { unit('cours', ++uC, uCT); return; }
+        await slot(); try { if (signal && signal.aborted) return; const g = await src.checkPts(a, got[a]);
+          if (g && (g > 1.3 || g < 1 / 1.3)) { for (const x of got[a]) { delete cache[x.k]; delete cache[x.k + 's']; cache[x.k + 'x'] = 1; } } } finally { free(); unit('cours', ++uC, uCT); }
+      };
       if (src.prefetchMinutes && todo.length > 1) { await src.prefetchMinutes(todo); unit('cours', ++uC, uCT); }
-      await pool(todo, opt.minuteConcurrency || 8, async n => {
+      await pool(todo, opt.minuteConcurrency || 12, async n => {
         const r = await src.minute(n.asset, n.ts);
         if (r) { cache[n.k] = r.p; cache[n.k + 's'] = r.k + '|' + r.src; (got[n.asset] = got[n.asset] || []).push({ ts: n.ts, p: r.p, k: n.k }); } else if (r === null) cache[n.k + 'x'] = 1; // undefined (réseau) : réessayé au prochain calcul
         log('Cours à la minute', ++dm, todo.length); unit('cours', ++uC, uCT); if (dm % 20 === 0) save();
+        if (chk && --left[n.asset] === 0) checks.push(checkAsset(n.asset).catch(() => {})); /* seule erreur possible : annulation, vérifiée après */ // contrôle croisé des cours minute avec DefiLlama (points journaliers, 1 appel / actif) : écart > 30 % -> minute écartée, cours horaire contrôlé
       }, signal);
-      // contrôle croisé des cours minute avec DefiLlama (points journaliers, 1 appel / actif) : écart > 30 % -> minute écartée, cours horaire contrôlé
-      if (src.checkPts && opt.check !== false) { uCT += Object.keys(got).length; unit('cours', uC, uCT); }
-      if (src.checkPts && opt.check !== false) await pool(Object.keys(got), 2, async a => {
-        const g = await src.checkPts(a, got[a]); unit('cours', ++uC, uCT);
-        if (g && (g > 1.3 || g < 1 / 1.3)) { for (const x of got[a]) { delete cache[x.k]; delete cache[x.k + 's']; cache[x.k + 'x'] = 1; } }
-      }, signal);
+      await Promise.all(checks); if (signal && signal.aborted) throw new Error('Annulé');
     }
     // 2 b. cours horaire seulement pour ce qui n'a pas de cours à la minute (date seule, paire sans bougie minute, quantités à reconstruire)
     const need = base.filter(n => (n.rec || typeof cache[minKey(n.asset, n.ts)] !== 'number') && typeof cache[n.asset + '|h' + Math.floor(n.ts / HOUR)] !== 'number' && cache[n.asset + '|none'] == null);
