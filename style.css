@@ -640,6 +640,3 @@ header .kxsafe{margin:10px 0 0;padding:7px 12px;border:1px solid rgba(52,211,153
 :root[data-theme="light"] header .kxsafe{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;border-left-color:#059669}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) header .kxsafe{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;border-left-color:#059669}}
 @media print{header .kxsafe{display:none}}
-/* v2.91 : icône « bière triple » (beer.svg, dessin original, fond transparent) devant les boutons de don */
-.beer::before{content:"";flex:none;display:inline-block;width:1.35em;height:1.35em;margin-right:.3em;vertical-align:-.3em;background:url("beer.svg?v=20261208f1") center/contain no-repeat}
-.fbtn.beer::before{margin-right:0}
