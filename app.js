@@ -875,7 +875,7 @@
     if (!pvBlob) return;
     const f = typeof File === 'function' ? new File([pvBlob], pvName, { type: 'application/pdf' }) : null;
     if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|iPod/.test(navigator.userAgent)) { navigator.share({ files: [f], title: pvName }).catch(() => {}); return; } // iOS : « Enregistrer dans Fichiers »
-    const a = document.createElement('a'); a.href = pvUrl; a.download = pvName; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); window.__kxPdfSaved = (window.__kxPdfSaved || 0) + 1;
+    const a = document.createElement('a'); a.href = pvUrl; a.target = '_blank'; a.rel = 'noopener'; a.download = pvName; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); window.__kxPdfSaved = (window.__kxPdfSaved || 0) + 1;
   }
   { const a = $('#pvsimple'), b = $('#pvfull'); if (a && b) { a.onclick = () => { if (pvFull) { pdfBusy = false; downloadPdf(false); } }; b.onclick = () => { if (!pvFull) { pdfBusy = false; downloadPdf(true); } }; } }
   { const d = $('#pdfview'); if (d) { $('#pvsave').onclick = savePdf; $('#pvclose').onclick = () => { if (d.close) d.close(); else d.removeAttribute('open'); const p = $('#pdfx'); if (p) p.focus(); }; } }

@@ -295,7 +295,7 @@
     if (tzSel) { const L = [[LONDON, 'U.K. time (Europe/London)'], ['UTC', 'UTC']]; if (browserTz !== LONDON && browserTz !== 'UTC') L.push([browserTz, 'This browser (' + browserTz + ')']);
       tzSel.innerHTML = L.map(z => `<option value="${esc(z[0])}">${esc(z[1])}</option>`).join(''); tzSel.addEventListener('change', () => { fileTz = tzSel.value; if (cur) render(); }); }
     const stamp = (p, ext) => { const d = new Date(); return p + '_' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '.' + ext; };
-    const save = (blob, fn) => { const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+    const save = (blob, fn) => { const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); if (/\.pdf$/i.test(fn)) { a.target = '_blank'; a.rel = 'noopener'; } a.download = fn; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); };
     function render() {
       full = compute(cur.txs, { fileTz }); full.fx = cur.fx; full.skipped = cur.skipped; full.feeNote = cur.feeNote; const Ys = full.years; if (!year || !Ys.includes(year)) year = Ys.length ? Ys[Ys.length - 1] : null;
       if (!year) { out.innerHTML = '<p class="warn">' + esc(name) + ': no disposal or income found. Nothing to report.</p>' + skippedHtml(); return; }
