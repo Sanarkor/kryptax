@@ -71,12 +71,14 @@ Kryptax est gratuit, mais **pas sans publicité** : une annonce peut s'afficher 
 - **Volume** : testé sur des fichiers de quelques centaines d'opérations ; les historiques très longs ou très complexes sont moins testés.
 
 ## Confidentialité et stockage local
-Rien n'est envoyé. Par défaut, le navigateur **conserve en localStorage, sans limite de durée** les données qui évitent de tout réimporter :
+Vos relevés ne sont envoyés nulle part (seuls des symboles et des dates partent vers les sources de cours, voir plus haut). Par défaut, le navigateur **conserve en localStorage, sans limite de durée** les données qui évitent de tout réimporter :
 - transactions, saisies, choix d'échanges, soldes et états (`kryptax.*`) ;
 - le cache des cours ;
 - les préférences : pays, langue, thème (`kx-*`).
 
 **Le nom du titulaire lu dans les relevés n'est jamais enregistré** (v2.71) : il reste en mémoire pendant la session, seulement pour vérifier que tous les fichiers importés appartiennent à la même personne. Une ancienne valeur enregistrée par une version précédente est effacée au chargement de la page.
+
+**Anonymisation automatique de ce qui est conservé** (v2.97) : le nom du titulaire est retiré du nom de fichier mémorisé, et les lignes de texte gardées du relevé (journal en devises) passent par l'anonymiseur (nom, adresse, IBAN, e-mail, téléphone). Le calcul n'en dépend pas. Ces données restent lisibles par quiconque utilise le navigateur : sur un ordinateur partagé, cocher « Ne rien mémoriser » ou cliquer « Effacer mes données ».
 
 En haut de page, dans les 6 pays (FR / EN / DE) :
 - **« Ne rien mémoriser »** : pendant la session, rien n'est écrit dans localStorage, sessionStorage ou IndexedDB. Tout reste en mémoire vive et disparaît à la fermeture de la page. Seule la préférence elle-même (`kx-nostore`) est enregistrée. À l'activation, Kryptax propose d'effacer ce qui est déjà stocké (confirmation demandée).
