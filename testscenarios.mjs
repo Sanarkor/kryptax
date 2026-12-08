@@ -61,5 +61,16 @@ for (const [files, want, extra, label] of S) {
   const fn = P.priceLookup(res.txs, {}, {}, { zeroIfUnknown: true }), Y = E.byYear(E.compute(res.txs, (a, ts) => fn(a, ts), null, {})), y = Y[2026];
   chk(!/Camille|Exemple|Imaginaire/.test(txt) && y && r2(y.total218) === 749.46 && r2(y.total224) === 149.46 && res.txs.filter(t => t.type === 'EXCH_OUT').length === 1 && E.checkBalances(res.txs, r.balances.closing, r.balances.to).every(b => b.ok),
     'Relevé PDF anonymisé puis réimporté : même résultat que l’original (749,46 € / +149,46 €, échange prouvé, soldes), sans le nom ni l’adresse');
+  // v2.92 : PDF anonymisé à la mise en page du relevé (jsPDF), relu par pdf.js : mêmes lignes que l'anonymisation, même résultat, ni nom ni adresse
+  { globalThis.window = globalThis; const { jsPDF } = require('./jspdf.umd.min.js'); const pages = [];
+    for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), v = pg.view; pages.push({ w: v[2] - v[0], h: v[3] - v[1], rows: P.itemsToRows((await pg.getTextContent()).items) }); }
+    const buf = new Uint8Array(await H.anonPdf(jsPDF, pages, an.lines).arrayBuffer()), raw = Buffer.from(buf).toString('latin1');
+    const d2 = await pdfjs.getDocument({ verbosity: 0, isEvalSupported: false, data: buf }).promise; let L2 = [];
+    for (let i = 1; i <= d2.numPages; i++) L2 = L2.concat(P.itemsToLines((await (await d2.getPage(i)).getTextContent()).items));
+    const q2 = P.parsePdfLines(L2), res2 = P.importRows(q2.rows, { asset: 0, type: 1, qty: 2, price: 3, eur: 4, fee: 5, date: 6 }, KPF.importOpts('revolut-releve', { source: 'anon.pdf' }), uid);
+    if (q2.fiat.length) E.markStatementLegs(res2.txs, q2.fiat.join('\n')); E.detectSwaps(res2.txs);
+    const fn2 = P.priceLookup(res2.txs, {}, {}, { zeroIfUnknown: true }), y2 = E.byYear(E.compute(res2.txs, (a, ts) => fn2(a, ts), null, {}))[2026];
+    chk(/^%PDF-/.test(raw) && d2.numPages === doc.numPages && L2.join('\n') === an.lines.filter(s => s.trim()).join('\n') && !/Camille|Exemple|Imaginaire/.test(raw + L2.join(' ')) && y2 && r2(y2.total218) === 749.46 && r2(y2.total224) === 149.46,
+      'PDF anonymisé (même mise en page) relu par Kryptax : mêmes lignes, même résultat (749,46 € / +149,46 €), sans le nom ni l’adresse'); }
   chk(P.anonLines('Date,Type\n1,2') === null && P.anonLines('\uFEFF' + P.ANON_MARK + '\nA\r\nB\n\n').join('|') === 'A|B', 'Repère des fichiers anonymisés : reconnu (BOM, CRLF), CSV ordinaire ignoré'); }
 console.log(ok ? 'testscenarios : tout est OK (' + n + ')' : 'testscenarios : ÉCHEC'); process.exit(ok ? 0 : 1);
