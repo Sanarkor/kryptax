@@ -86,9 +86,11 @@
     if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
       if (!root.pdfjsLib && root.KxLib) await root.KxLib.load('pdfjs');
       root.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
-      const doc = await root.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; let lines = [];
-      for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); lines = lines.concat(KP ? KP.itemsToLines(c.items) : c.items.map(x => x.str)); }
-      return { lines, kind: 'pdf' };
+      const doc = await root.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; let lines = []; const pages = [];
+      for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), c = await pg.getTextContent(), v = pg.view || [0, 0, 595.28, 841.89];
+        if (KP && KP.itemsToRows) { const rows = KP.itemsToRows(c.items); pages.push({ w: v[2] - v[0], h: v[3] - v[1], rows }); lines = lines.concat(rows.map(L => L.parts.map(p => p.s.trim()).join(' '))); }
+        else lines = lines.concat(c.items.map(x => x.str)); }
+      return { lines, kind: 'pdf', pages: pages.length === doc.numPages ? pages : null };
     }
     if (/\.xlsx?$/i.test(file.name)) {
       if (!root.XLSX && root.KxLib) await root.KxLib.load('xlsx');
@@ -96,6 +98,37 @@
       return { lines: wb.SheetNames.flatMap(nm => root.XLSX.utils.sheet_to_csv(wb.Sheets[nm]).split(/\r?\n/)), kind: 'csv' };
     }
     return { lines: (await file.text()).split(/\r?\n/), kind: 'csv' };
+  }
+
+  /* v2.92 : PDF anonymisé à la mise en page du relevé : chaque texte est redessiné à sa place d'origine (même page, même position, même taille),
+     à partir des SEULES lignes anonymisées. Rien n'est recopié du fichier d'origine (ni image, ni police, ni métadonnées) : il ne peut rien y rester de masqué.
+     Une ligne modifiée garde ses colonnes intactes autour de la partie masquée. Kryptax relit ce PDF exactement comme les lignes anonymisées. */
+  const win = s => String(s).replace(/[\u2000-\u200b\u202f\u205f]/g, ' ').replace(/[−–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[^\x00-\xff€šŠžŽœŒŸ‚„…†‡ˆ‰‹›•˜™]/g, c => { const b = c.normalize('NFD')[0]; return /[\x20-\x7e]/.test(b) ? b : '?'; }); // jeu de caractères des polices PDF standard
+  function rowParts(L, a) {
+    const P = L.parts.map(p => Object.assign({}, p, { s: p.s.trim() })), n = P.length; if (a === P.map(p => p.s).join(' ')) return P;
+    let k = 0, pos = 0; while (k < n && a.startsWith(P[k].s, pos) && (pos + P[k].s.length === a.length || a[pos + P[k].s.length] === ' ')) { pos += P[k].s.length + 1; k++; }
+    let m = 0, end = a.length; while (m < n - k && end - P[n - 1 - m].s.length >= pos && a.endsWith(P[n - 1 - m].s, end) && (end - P[n - 1 - m].s.length === 0 || a[end - P[n - 1 - m].s.length - 1] === ' ')) { end -= P[n - 1 - m].s.length + 1; m++; }
+    const mid = a.slice(Math.min(pos, a.length), Math.max(pos, end)).trim(), base = P[k] || P[n - 1], out = P.slice(0, k);
+    if (mid) out.push(Object.assign({}, base, { s: mid, w: 0 })); out.push(...P.slice(n - m));
+    return out.map(p => p.s).filter(Boolean).join(' ') === a ? out : [Object.assign({}, P[0], { s: a, w: 0 })];
+  }
+  function anonPdf(jsPDF, pages, anon) {
+    let i = 0, pdf = null;
+    for (const pg of pages) {
+      const o = { unit: 'pt', format: [pg.w, pg.h], orientation: pg.w > pg.h ? 'landscape' : 'portrait' };
+      if (!pdf) pdf = new jsPDF(Object.assign({ compress: true }, o)); else pdf.addPage(o.format, o.orientation);
+      for (const L of pg.rows) {
+        const a = anon[i++]; if (a == null || !String(a).trim()) continue;
+        for (const p of rowParts(L, String(a))) {
+          const t = win(p.s); if (!t.trim()) continue; let sz = p.size || 9; pdf.setFont('helvetica', sz >= 12 ? 'bold' : 'normal'); pdf.setFontSize(sz);
+          if (p.w > 0) { const tw = pdf.getTextWidth(t); if (tw > p.w * 1.02) { sz = Math.max(sz * 0.7, sz * p.w / tw); pdf.setFontSize(sz); } }
+          pdf.text(t, p.x, pg.h - L.y);
+        }
+      }
+    }
+    pdf.setProperties({ title: 'Relevé anonymisé', subject: 'Copie anonymisée générée par Kryptax', creator: 'Kryptax', author: '' });
+    return pdf.output('blob');
   }
 
   let dlg = null;
@@ -117,7 +150,8 @@
     let outName = '', ready = false, kind = 'pdf';
     const mail = q('.kxh-mail'), consent = q('.kxh-consent'), share = q('.kxh-share');
     /* v2.83 : téléphone (et navigateurs qui savent partager un fichier) : menu Partager du système, fichier déjà joint, adresse copiée */
-    const file = () => { try { return new root.File([q('.kxh-prev').value], outName, { type: kind === 'pdf' ? 'text/plain' : 'text/csv' }); } catch (e) { return null; } };
+    let pdfBlob = null; const blob = () => pdfBlob || new Blob([q('.kxh-prev').value], { type: (kind === 'pdf' ? 'text/plain' : 'text/csv') + ';charset=utf-8' });
+    const file = () => { try { return new root.File([blob()], outName, { type: pdfBlob ? 'application/pdf' : kind === 'pdf' ? 'text/plain' : 'text/csv' }); } catch (e) { return null; } };
     const canShare = () => { try { const f = file(); return !!(f && root.navigator && root.navigator.share && root.navigator.canShare && root.navigator.canShare({ files: [f] })); } catch (e) { return false; } };
     share.addEventListener('click', async () => { if (share.disabled) return; const f = file(); if (!f) return;
       try { if (root.navigator.clipboard && root.navigator.clipboard.writeText) { await root.navigator.clipboard.writeText(TO); q('.kxh-copied').textContent = T.copied; } } catch (e) {}
@@ -140,11 +174,13 @@
         const rd = await readLines(f), lines = rd.lines, KP = root.KryptaxPipeline, holder = KP && KP.holderFromLines ? KP.holderFromLines(lines) : '', r = anonymize(lines, holder);
         if (!r.lines.join('').trim()) { q('.kxh-count').textContent = T.none; return; }
         /* v2.84 : sortie réimportable dans Kryptax comme l'original : PDF -> lignes précédées du repère (relues par le lecteur de PDF), CSV/Excel -> vrai .csv */
-        kind = rd.kind; q('.kxh-prev').value = (kind === 'pdf' ? (KP && KP.ANON_MARK || '#KRYPTAX-LIGNES-PDF v1') + '\n' : '') + r.lines.join('\n'); q('.kxh-count').textContent = r.masked + ' ' + T.masked;
-        const d = new Date(), z = n => String(n).padStart(2, '0'); outName = `kryptax-releve-anonymise_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` + (kind === 'pdf' ? '.txt' : '.csv'); ready = true; upd();
+        kind = rd.kind; pdfBlob = null; q('.kxh-prev').value = (kind === 'pdf' ? (KP && KP.ANON_MARK || '#KRYPTAX-LIGNES-PDF v1') + '\n' : '') + r.lines.join('\n'); q('.kxh-count').textContent = r.masked + ' ' + T.masked;
+        /* v2.92 : relevé PDF -> PDF anonymisé à la même mise en page (repli sur le .txt réimportable si la génération échoue) */
+        if (kind === 'pdf' && rd.pages) { try { if (!(root.jspdf && root.jspdf.jsPDF) && root.KxLib) await root.KxLib.load('jspdf'); pdfBlob = anonPdf(root.jspdf.jsPDF, rd.pages, r.lines); } catch (x) { pdfBlob = null; } }
+        const d = new Date(), z = n => String(n).padStart(2, '0'); outName = `kryptax-releve-anonymise_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` + (pdfBlob ? '.pdf' : kind === 'pdf' ? '.txt' : '.csv'); ready = true; upd();
       } catch (x) { q('.kxh-count').textContent = T.none; }
     });
-    q('.kxh-dl').addEventListener('click', () => { if (!ready) return; const b = new Blob([q('.kxh-prev').value], { type: (kind === 'pdf' ? 'text/plain' : 'text/csv') + ';charset=utf-8' }), a = doc.createElement('a');
+    q('.kxh-dl').addEventListener('click', () => { if (!ready) return; const b = blob(), a = doc.createElement('a');
       a.href = URL.createObjectURL(b); a.download = outName; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
@@ -166,7 +202,7 @@
     sync();
     if (root.MutationObserver) { const mo = new root.MutationObserver(sync); PAGES.forEach(([id]) => { const sec = doc.getElementById(id); if (sec) { mo.observe(sec, { attributes: true, attributeFilter: ['hidden', 'lang'] }); mo.observe(main, { attributes: true, attributeFilter: ['hidden'] }); const ban = sec.querySelector('.usbeta'); if (ban) mo.observe(ban, { childList: true }); } }); }
   }
-  const api = { L, TO, anonymize, current };
+  const api = { L, TO, anonymize, current, anonPdf, rowParts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.KryptaxHelp = api; if (root.document) { if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', () => mount(root.document)); else mount(root.document); } }
 })(this);
