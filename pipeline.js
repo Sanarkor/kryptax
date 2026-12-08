@@ -741,12 +741,15 @@
     return out.filter(x => x.rows.length);
   }
   /* Regroupe les fragments de texte pdf.js en lignes (même ordonnée). */
-  function itemsToLines(items) {
+  /* v2.92 : lignes avec la position de chaque morceau (x, y, taille, largeur) : sert aussi à refaire le PDF anonymisé à l'identique */
+  function itemsToRows(items) {
     const by = [];
-    for (const it of items) { if (!it.str || !it.str.trim()) continue; const y = it.transform[5], x = it.transform[4]; let L = by.find(b => Math.abs(b.y - y) < 2.5); if (!L) by.push(L = { y, parts: [] }); L.parts.push({ x, s: it.str }); }
-    by.sort((a, b) => b.y - a.y);
-    return by.map(L => L.parts.sort((a, b) => a.x - b.x).map(p => p.s.trim()).join(' '));
+    for (const it of items) { if (!it.str || !it.str.trim()) continue; const t = it.transform, y = t[5], x = t[4]; let L = by.find(b => Math.abs(b.y - y) < 2.5); if (!L) by.push(L = { y, parts: [] });
+      L.parts.push({ x, s: it.str, size: Math.hypot(t[2], t[3]) || Math.abs(t[3]) || 9, w: +it.width || 0 }); }
+    by.sort((a, b) => b.y - a.y); by.forEach(L => L.parts.sort((a, b) => a.x - b.x));
+    return by;
   }
+  function itemsToLines(items) { return itemsToRows(items).map(L => L.parts.map(p => p.s.trim()).join(' ')); }
   /* Multi-import : ajoute les transactions d'un fichier sans écraser les précédentes.
      Même nom de fichier ré-importé -> remplace l'ancien (pas de doublon) ; transactions identiques déjà présentes
      depuis un AUTRE fichier (relevés qui se chevauchent) -> ignorées. Clé : type, actif, date (minute), quantité, montant €. */
@@ -848,6 +851,6 @@
     t = t.replace(/^\uFEFF/, ''); if (!t.startsWith(ANON_MARK)) return null;
     const L = t.split(/\r?\n/).slice(1); while (L.length && !L[L.length - 1].trim()) L.pop(); return L;
   }
-  const api = { anonLines, ANON_MARK, priceSources, priceSummary, howLabel, sections, hasFileDrag, droppedFiles, numMode, dateMode, cellDate, badSummary, alertAssets, hasTime, minKey, precLabel, cessionPrec, prepareRetry, holderFromLines, holderFromRows, normName, maskName, checkHolders, mergeImport, fileList, txKey, priceLookup, pool, parsePdfLines, itemsToLines, importRows, twinFix, resolveRecon, reconList, qtyChoices, makeSources, prepare, observed };
+  const api = { anonLines, ANON_MARK, priceSources, priceSummary, howLabel, sections, hasFileDrag, droppedFiles, numMode, dateMode, cellDate, badSummary, alertAssets, hasTime, minKey, precLabel, cessionPrec, prepareRetry, holderFromLines, holderFromRows, normName, maskName, checkHolders, mergeImport, fileList, txKey, priceLookup, pool, parsePdfLines, itemsToLines, itemsToRows, importRows, twinFix, resolveRecon, reconList, qtyChoices, makeSources, prepare, observed };
   if (typeof module !== 'undefined') module.exports = api; else root.KryptaxPipeline = api;
 })(this);
