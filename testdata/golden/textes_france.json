@@ -107,6 +107,7 @@
  "Pourquoi j'ai créé Kryptax",
  "Débutant dans la crypto en 2026 et constatant la complexité française en matière de déclaration, j'ai voulu qu'un formulaire obligatoire puisse se remplir simplement et gratuitement, jusqu'au PDF. Alors j'ai créé mon propre calculateur de formulaire 2086 et je le donne à tous.",
  "Gratuit, code source disponible, sans compte, et vos données restent sur votre appareil. Je l'ai testé sur mon cas, puis avec des proches qui ont peu de transactions, sans staking ni opération compliquée, et ça marche. Pour quelqu'un avec énormément de transactions ou des cas complexes, je ne peux pas encore promettre la précision parfaite, mais je continue de l'améliorer. Si ça t'a servi, une petite bière fait toujours plaisir 🍺",
+ "Limites connues : Kryptax est surtout vérifié sur des historiques récents. Avec des achats anciens, des plateformes fermées ou des cryptos qui n’existent plus, des cours peuvent manquer : Kryptax vous les demandera. Les historiques très longs ou très complexes sont moins testés. En France, les ventes antérieures à 2019 relèvent d’un autre régime : leur calcul n’est qu’indicatif. Vérifiez chaque montant.",
  "✕",
  "Merci pour ton soutien 🙏",
  "Si Kryptax t’a rendu service, tu peux m’offrir une bière sur Ko-fi (site externe, ouvert dans un nouvel onglet).",

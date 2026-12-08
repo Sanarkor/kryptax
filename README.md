@@ -65,6 +65,11 @@ Les conventions propres à chaque plateforme (formats d'import, frais, règles v
 ## Annonce (v2.79, v2.87 : pub fictive pendant la bêta)
 Kryptax est gratuit, mais **pas sans publicité** : une annonce peut s'afficher **au calcul** (le résultat reste flouté tant qu'on ne l'a pas fermée) **ou à la génération d'un PDF** (le PDF est produit quand on la ferme), dans chaque pays. On peut la passer après 5 secondes, au plus une annonce toutes les 10 minutes ; son bouton reste inactif pendant le décompte. **Pendant la bêta, toutes les annonces sont fictives** (« Pub fictive », « Mock ad », « Fiktive Werbung ») : aucune marque réelle, aucun lien. Elle est **intégrée à la page** (`ads.js` : texte et image facultative hébergés dans le dépôt) : aucune régie, aucun script externe, aucun cookie, aucun traceur, aucune donnée transmise. Pour une vraie annonce plus tard, remplacer le contenu de `ADS` dans `ads.js` (et lui donner une `url`).
 
+## Limites connues
+- **Ventes avant 2019 (France)** : elles relèvent d'un autre régime et ne se déclarent pas sur le 2086. Kryptax les utilise pour reconstituer l'historique et affiche un avertissement « ancien investisseur » ; leur calcul n'est qu'indicatif (effet sur la ligne 221 à faire vérifier).
+- **Historiques anciens** : cours parfois indisponibles pour des dates anciennes ou des cryptos disparues (Kryptax les demande) ; plateformes fermées à importer en tableur générique.
+- **Volume** : testé sur des fichiers de quelques centaines d'opérations ; les historiques très longs ou très complexes sont moins testés.
+
 ## Confidentialité et stockage local
 Rien n'est envoyé. Par défaut, le navigateur **conserve en localStorage, sans limite de durée** les données qui évitent de tout réimporter :
 - transactions, saisies, choix d'échanges, soldes et états (`kryptax.*`) ;
