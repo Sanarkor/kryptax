@@ -11,11 +11,11 @@
   const SKIP_AFTER = 5, MIN_GAP_MS = 10 * 60 * 1000; // passer après 5 s ; au plus une annonce toutes les 10 minutes (mémoire vive seulement)
   const ADS = {
     fr: { label: 'Pub fictive', title: 'Votre marque ici', text: 'Exemple d’emplacement publicitaire. Kryptax est en bêta : toutes les publicités affichées sont fictives, aucune marque réelle n’est présentée.', cta: 'Découvrir l’offre', url: '', img: '',
-      wait: 'Votre PDF se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitCalc: 'Votre résultat se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', skipIn: 'Passer dans {n} s', skip: 'Passer l’annonce ›', fake: 'Pub fictive : ce bouton mènera au site de l’annonceur.', note: 'Pub fictive (bêta) intégrée à la page : aucun cookie, aucun traceur.' },
+      wait: 'Votre PDF se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitCalc: 'Votre résultat se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitRead: 'Lecture de votre fichier : une petite pub pour patienter, que vous pourrez passer dans un instant.', reading: 'Lecture de votre fichier…', skipIn: 'Passer dans {n} s', skip: 'Passer l’annonce ›', fake: 'Pub fictive : ce bouton mènera au site de l’annonceur.', note: 'Pub fictive (bêta) intégrée à la page : aucun cookie, aucun traceur.' },
     en: { label: 'Mock ad', title: 'Your brand here', text: 'Sample ad slot. Kryptax is in beta: every ad shown is a mock-up, no real brand is advertised.', cta: 'See the offer', url: '', img: '',
-      wait: 'Your PDF is on its way: a short ad while you wait, which you can skip in a moment.', waitCalc: 'Your result is on its way: a short ad while you wait, which you can skip in a moment.', skipIn: 'Skip in {n} s', skip: 'Skip ad ›', fake: 'Mock ad: this button will lead to the advertiser’s site.', note: 'Mock ad (beta) built into the page: no cookies, no trackers.' },
+      wait: 'Your PDF is on its way: a short ad while you wait, which you can skip in a moment.', waitCalc: 'Your result is on its way: a short ad while you wait, which you can skip in a moment.', waitRead: 'Reading your file: a short ad while you wait, which you can skip in a moment.', reading: 'Reading your file…', skipIn: 'Skip in {n} s', skip: 'Skip ad ›', fake: 'Mock ad: this button will lead to the advertiser’s site.', note: 'Mock ad (beta) built into the page: no cookies, no trackers.' },
     de: { label: 'Fiktive Werbung', title: 'Ihre Marke hier', text: 'Beispiel für einen Werbeplatz. Kryptax ist in der Beta: Alle angezeigten Anzeigen sind fiktiv, es wird keine echte Marke beworben.', cta: 'Zum Angebot', url: '', img: '',
-      wait: 'Ihr PDF wird vorbereitet: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', waitCalc: 'Ihr Ergebnis wird vorbereitet: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', skipIn: 'Überspringen in {n} s', skip: 'Anzeige überspringen ›', fake: 'Fiktive Werbung: Dieser Knopf führt später zur Website des Werbenden.', note: 'Fiktive Werbung (Beta), in die Seite eingebaut: keine Cookies, keine Tracker.' }
+      wait: 'Ihr PDF wird vorbereitet: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', waitCalc: 'Ihr Ergebnis wird vorbereitet: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', waitRead: 'Ihre Datei wird gelesen: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', reading: 'Ihre Datei wird gelesen…', skipIn: 'Überspringen in {n} s', skip: 'Anzeige überspringen ›', fake: 'Fiktive Werbung: Dieser Knopf führt später zur Website des Werbenden.', note: 'Fiktive Werbung (Beta), in die Seite eingebaut: keine Cookies, keine Tracker.' }
   };
   /* Boutons qui génèrent un PDF dans chaque pays et section qui donne la langue (null = page France) */
   const TRIGGERS = { pdfx: [null, 'fr'] };
@@ -23,11 +23,12 @@
   TRIGGERS.uspdfmain = TRIGGERS.uspdffullmain = ['usmode', 'en'];
   /* v2.88 : boutons de calcul — le résultat s'affiche flouté derrière l'annonce et redevient net quand on la ferme */
   [['validate', null, 'fr', 'results'], ['usvalidate', 'usmode', 'en', 'usresult'], ['ukvalidate', 'ukmode', 'en', 'ukresult'], ['devalidate', 'demode', 'de', 'deresult'],
-   ['cavalidate', 'camode', 'fr', 'caresult'], ['auvalidate', 'aumode', 'en', 'auresult']].forEach(([id, s, l, r]) => { TRIGGERS[id] = [s, l, r]; });
+   ['cavalidate', 'camode', 'fr', 'caresult'], ['auvalidate', 'aumode', 'en', 'auresult']].forEach(([id, s, l, r]) => { TRIGGERS[id] = s ? [s, l, r, 1] : [s, l, r]; });
+  /* v3.01 : US, UK, DE, CA, AU (calcul instantané) — l'annonce sert d'écran de chargement : derrière elle, « Lecture de votre fichier… » et une barre qui avance pendant le décompte ; le résultat apparaît à la fermeture. France : résultat flouté (inchangé). */
   let dlg = null, last = -Infinity, timer = null, waiters = [], replay = false;
   const isOpen = () => !!(dlg && dlg.open);
   function finish() { if (timer) { root.clearInterval(timer); timer = null; } if (dlg && dlg.open) dlg.close(); const w = waiters; waiters = []; w.forEach(f => { try { f(); } catch (e) {} }); }
-  function show(doc, lang, force, calc) {
+  function show(doc, lang, force, calc, read) {
     const now = Date.now(); if (isOpen() || (!force && now - last < MIN_GAP_MS)) return false; last = now;
     const A = ADS[lang] || ADS.en;
     if (!dlg) { dlg = doc.createElement('dialog'); dlg.className = 'kxad'; dlg.id = 'kxad'; dlg.setAttribute('aria-labelledby', 'kxad-t'); doc.body.appendChild(dlg);
@@ -37,7 +38,7 @@
       + '<h2 id="kxad-t" class="kxad-t"></h2><p class="kxad-p"></p><p class="kxad-cta">' + (A.url ? '<a class="btn kxad-go" target="_blank" rel="sponsored noopener noreferrer" aria-disabled="true"></a>' : '<button type="button" class="btn kxad-go" disabled></button>') + '</p>'
       + '<div class="kxad-bar"><span class="kxad-wait"></span><button type="button" class="kxad-skip" disabled></button></div><p class="kxad-note"></p></div>';
     const q = s => dlg.querySelector(s);
-    q('.kxad-lab').textContent = A.label; q('.kxad-t').textContent = A.title; q('.kxad-p').textContent = A.text; q('.kxad-note').textContent = A.note; q('.kxad-wait').textContent = calc ? A.waitCalc : A.wait;
+    q('.kxad-lab').textContent = A.label; q('.kxad-t').textContent = A.title; q('.kxad-p').textContent = A.text; q('.kxad-note').textContent = A.note; q('.kxad-wait').textContent = read ? A.waitRead : calc ? A.waitCalc : A.wait;
     const go = q('.kxad-go'); go.textContent = A.cta; if (A.img) q('.kxad-img').src = A.img;
     go.addEventListener('click', e => { if (dlg.dataset.ready !== '1') { e.preventDefault(); return; } if (!A.url) q('.kxad-note').textContent = A.fake; }); // inactif pendant le décompte
     const sk = q('.kxad-skip'); let n = SKIP_AFTER; sk.textContent = A.skipIn.replace('{n}', n);
@@ -51,8 +52,10 @@
   function mount(doc) {
     doc.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button');
       if (replay || !b || !TRIGGERS[b.id] || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
-      const [sec, def, blur] = TRIGGERS[b.id], s = sec && doc.getElementById(sec), l = ((s && s.getAttribute('lang')) || def).slice(0, 2);
-      if (!show(doc, ADS[l] ? l : def, false, !!blur)) return;
+      const [sec, def, blur, load] = TRIGGERS[b.id], s = sec && doc.getElementById(sec), l = ((s && s.getAttribute('lang')) || def).slice(0, 2), L = ADS[l] ? l : def;
+      if (!show(doc, L, false, !!blur, !!load)) return;
+      if (blur && load) { const r = doc.getElementById(blur), sd = doc.getElementById(blur.replace('result', 'side')); if (sd) { sd.classList.add('kxhide'); after(() => sd.classList.remove('kxhide')); } /* US : panneau « What to copy and where » masqué aussi */
+        if (r) { r.dataset.kxload = ADS[L].reading; r.classList.add('kxload'); r.setAttribute('aria-busy', 'true'); after(() => { r.classList.remove('kxload'); r.removeAttribute('aria-busy'); delete r.dataset.kxload; }); } return; }
       if (blur) { const r = doc.getElementById(blur); if (r) { r.classList.add('kxblur'); r.setAttribute('aria-hidden', 'true'); after(() => { r.classList.remove('kxblur'); r.removeAttribute('aria-hidden'); }); } return; } // le calcul continue dessous
       e.preventDefault(); e.stopImmediatePropagation(); // le PDF attend la fin de l'annonce, puis le même bouton est rejoué
       after(() => { replay = true; try { b.click(); } finally { replay = false; } }); }, true);

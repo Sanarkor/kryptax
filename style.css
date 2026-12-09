@@ -615,6 +615,11 @@ select.kxmissing{outline:2px solid var(--warn);outline-offset:1px}.kxreq{margin:
 @media (max-width:479.98px){.kxad-bar{flex-direction:column}.kxad-skip{width:100%}}
 @media print{.kxad{display:none!important}}
 .kxblur{filter:blur(12px);pointer-events:none;user-select:none}
+.kxhide{visibility:hidden}.kxload{position:relative;min-height:120px}.kxload>*{visibility:hidden}
+.kxload::before{content:attr(data-kxload);position:absolute;left:16px;right:16px;top:28px;font-weight:600;color:var(--text)}
+.kxload::after{content:"";position:absolute;left:16px;top:62px;height:10px;width:0;max-width:calc(100% - 32px);border-radius:999px;background:linear-gradient(90deg,#22d3ee,#10b981);animation:kxloadbar 5s linear forwards}
+@keyframes kxloadbar{from{width:0}to{width:calc(100% - 32px)}}
+@media (prefers-reduced-motion:reduce){.kxload::after{animation:none;width:calc(100% - 32px)}}
 @media (prefers-reduced-motion:no-preference){#results,#usresult,#ukresult,#deresult,#caresult,#auresult{transition:filter .4s ease}}
 
 /* v2.82 « Aidez-moi à améliorer Kryptax » : bouton en pied de page et fenêtre d'anonymisation */
