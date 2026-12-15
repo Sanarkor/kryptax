@@ -372,7 +372,7 @@ eq(/\['header \.sub', 'Form 8949 & Schedule D for U\.S\. crypto taxes \(estimate
 { const src = require('fs').readFileSync(__dirname + '/us-engine.js', 'utf8');
   eq([/id="ussetreset">Reset saved settings<\/a>/.test(src), /if \(LS\) clearSettings\(LS\)/.test(src), /keepSet\(\); if \(cur\) render\(\)/.test(src)], [true, true, true], 'U.S. page: "Reset saved settings" link, saved on each option change'); }
 { const src = require('fs').readFileSync(__dirname + '/us-engine.js', 'utf8'), n = id => (src.match(new RegExp('<select id="' + id + '"', 'g')) || []).length;
-  eq([n('usmethod'), n('uscat'), n('usfees'), n('usfstat'), /function optsHtml\(\)[\s\S]*id="usfstat"[\s\S]*insertBefore\(opts, imp\)/.test(src), /fstat = ''; cat = ''; drawOpts\(\)/.test(src), /if \(cur\) render\(\)/.test(src)],
+  eq([n('usmethod'), n('uscat'), n('usfees'), n('usfstat'), /function optsHtml\(\)[\s\S]*id="usfstat"[\s\S]*insertBefore\(opts, imp\)/.test(src), /fstat = 'other'; cat = ''; drawOpts\(\)/.test(src), /if \(cur\) render\(\)/.test(src)],
     [1, 1, 1, 1, true, true, true], 'options block at the top: the 4 selects exist once, placed before the import, Reset restores defaults, change re-computes'); }
 // v2.12 guided result and single to-verify list
 { const H = 'Date,Type,Asset,Quantity,Total (USD)\n', C = t => U.forYear(U.compute(U.fromCSVText(H + t).txs), 2025), X = require('./us-export.js');
