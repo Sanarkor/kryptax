@@ -32,7 +32,8 @@ const pick = (b, id, v) => { const s = b.d.getElementById(id); s.value = v; s.di
   { const b = boot('US'); await wait(400);
     await load(b, 'us', 'Date,Type,Asset,Quantity,Total (USD),Fee (USD)\n01/10/2024,Buy,BTC,1,30000,0\n03/10/2025,Sell,BTC,1,35000,0\n', 'us_fictif.csv');
     const v = b.d.getElementById('usvalidate'), q = b.d.getElementById('usreq'), s = b.d.getElementById('usfstat');
-    chk(v && v.disabled && q && !q.hidden && s && s.classList.contains('kxmissing') && /Choose \(required\)/.test(s.options[0].text), 'U.S.A. : filing status non choisi -> bouton désactivé, message visible, option « Choose (required) »');
+    chk(v && !v.disabled && q && q.hidden && s && s.value === 'other' && !s.classList.contains('kxmissing'), 'U.S.A. v3.02 : $3,000 présélectionné -> bouton actif dès l’import');
+    pick(b, 'usfstat', ''); chk(v.disabled && !q.hidden && s.classList.contains('kxmissing') && /Choose \(required\)/.test(s.options[0].text), 'U.S.A. : filing status remis à « Choose (required) » -> bouton désactivé, message visible');
     pick(b, 'usfstat', 'other'); chk(!v.disabled && q.hidden && !s.classList.contains('kxmissing'), 'U.S.A. : filing status choisi -> bouton actif');
     chk(JSON.parse(b.w.localStorage.getItem('kryptax.us.settings') || '{}').fstat === 'other', 'U.S.A. : le choix est gardé (réglages de la page)'); }
   // v2.74 : tutoriel par pays, bouton « Voir le tuto » dans la langue de la page
