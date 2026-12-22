@@ -193,6 +193,7 @@
     if (k > 1) holdInfo = `« ${name} » : même nom qu’un fichier déjà ajouté mais contenu différent, ajouté sous « ${nm(k)} ».`;
     sigs[nm(k)] = curSig; try { localStorage.setItem('kryptax.sigs', JSON.stringify(sigs)); } catch (e) {} return nm(k);
   }
+  let plats = load('kryptax.plats', {}); // v3.07 : plateforme reconnue dans un relevé PDF (nom de la plateforme seulement), pour la liste 3916-bis
   let holders = {}, holdInfo = ''; try { localStorage.removeItem('kryptax.holders'); } catch (e) {}
   /* « Pourquoi Kryptax ? » : <dialog> modal natif (Échap, focus gardé dans la fenêtre), fermeture par la croix ou un clic hors du cadre */
   { const d = $('#why'), o = $('#whyopen'), x = $('#whyclose');
@@ -284,6 +285,7 @@
     { const un = uniqName(file.name); if (!un) return; file.name = un; }
     const r = KP.parsePdfLines(lines);
     if (!r.rows.length && !r.fiat.length && !r.rows2.length) return showErr(file.name + ' : aucune opération crypto trouvée dans ce PDF.' + (r.amb.length ? ' ' + r.amb.length + ' ligne(s) ambiguë(s) non importée(s) : ' + r.amb.map(a => a.why).join(' ; ') + '.' : ''));
+    if (lines.some(l => /\brevolut\b/i.test(l))) { plats[file.name] = 'Revolut'; try { localStorage.setItem('kryptax.plats', JSON.stringify(plats)); } catch (e) {} }
     holders[file.name] = holder0; // en mémoire seulement (jamais enregistré, v2.71)
     const res = KP.importRows(r.rows, { asset: 0, type: 1, qty: 2, price: 3, eur: 4, fee: 5, date: 6 }, KPF.importOpts('revolut-releve', { source: file.name }), uid);
     if (r.fiat.length) E.markStatementLegs(res.txs, r.fiat.join('\n')); // v2.65 : journal en devises du relevé -> preuve d'échange sans jambe fiat
@@ -802,7 +804,8 @@
       const prelev = X.impot(t); // mêmes chiffres pour le cadre et le bandeau PC
       const kpi = t.n ? `<div class="kxkpi halo" aria-hidden="true"><div><span>Plus-value nette ${t.year}</span><b class="${t.l224 >= 0 ? 'pos' : 'neg'}">${t.l224 >= 0 ? '+' : ''}${eur(t.l224)}</b></div><div><span>${t.exonere ? 'Cessions ≤ 305 €' : 'Case ' + t.box + ' (2042-C)'}</span><b>${t.exonere ? 'exonéré' : eur(t.report)}</b></div><div><span>Prélèvement estimé (${X.frRate(t.year).label} %)</span><b>${eur(prelev)}</b></div></div>` : '';
       const tot = t.n ? `<div class="note total-global halo"><b>Total global plus-value nette ${t.year} : <span class="${t.l224 >= 0 ? 'pos' : 'neg'}">${t.l224 >= 0 ? '+' : ''}${eur(t.l224)}</span></b> (${t.n} cession${t.n > 1 ? 's' : ''}${nProv ? `, dont <b class="warn">${nProv} provisoire${nProv > 1 ? 's' : ''}</b>` : ''})${t.incomplete ? ' (incomplet)' : ''}<br>${t.exonere ? 'Total des cessions ≤ 305 € : exonéré, rien à reporter. <small class="rnd">Le seuil de 305 € vaut pour tout le foyer fiscal : si une autre personne du foyer a aussi vendu des cryptos, ses cessions s’additionnent aux tiennes.</small>' : `À remplir, case <b>${t.box}</b> de la 2042-C : <b>${eur(t.report)}</b> <small class="rnd">(arrondi à l’euro le plus proche, comme l’exige l’administration fiscale ; 0,50 compte pour 1)</small>`}<br><span class="prelev">Prélèvement estimé selon le calcul : <b>${eur(prelev)}</b></span></div>` : `<div class="note total-global">Aucune cession imposable en ${t.year} : rien à déclarer sur la 2086 pour cette année.</div>`;
-      h = '<div class="sechead"><h2>2. Résultat et export</h2>' + sel + '</div>' + provH + kpi + (errs.length || !window.__kxDone || !$('#err').hidden || blockers.some(b => b.k !== 'calc') ? '' : '<div class="note ok" id="noerr">✅ Aucune erreur</div>') + errs.map(e => `<div class="note warn">${e}${$('#run').hidden ? ' <button class="small ghost" id="rerun">↻ Relancer</button>' : ''}</div>`).join('') + warns.map(e => `<div class="note warn">${e}</div>`).join('') + specialNote(X.special(txs, fyear)) + tot + frCharts(Y, t, yc) + precH + h;
+      const bisH = window.KryptaxBis ? KryptaxBis.html(KryptaxBis.accounts(txs, t.year, plats), t.year) : '';
+      h = '<div class="sechead"><h2>2. Résultat et export</h2>' + sel + '</div>' + provH + kpi + (errs.length || !window.__kxDone || !$('#err').hidden || blockers.some(b => b.k !== 'calc') ? '' : '<div class="note ok" id="noerr">✅ Aucune erreur</div>') + errs.map(e => `<div class="note warn">${e}${$('#run').hidden ? ' <button class="small ghost" id="rerun">↻ Relancer</button>' : ''}</div>`).join('') + warns.map(e => `<div class="note warn">${e}</div>`).join('') + specialNote(X.special(txs, fyear)) + tot + bisH + frCharts(Y, t, yc) + precH + h;
     }
     $('#results').innerHTML = h; lastOut = out; lastY = Y; pdfState();
   }
@@ -840,7 +843,7 @@
     return `<p class="note warn rwwarn" id="rwwarn">⚠️ Récompenses (staking, airdrops, intérêts) ${off ? 'comptées avec un coût d’acquisition de 0 € (par défaut, prudent ; option dans le détail pour ajouter leur valeur à la réception)' : 'sans cours connu, valorisées 0 €'} : ${L}. Leur éventuelle imposition à la réception n’est pas calculée par Kryptax : à examiner.${V}</p>`;
   }
   function rwNote() { const u = rwUnk(); return (rwOn() && txs.some(t => E.REWARDS.includes(t.type)) ? ' Récompenses (staking, airdrops, intérêts) : valeur à la réception ajoutée au prix d’acquisition (case cochée dans Kryptax ; par défaut : coût 0 €), à vérifier (art. 150 VH bis III-B CGI, BOI-RPPM-PVBMC-30-20 § 80).' : '') + (u.length ? ' Récompenses sans cours connu à la réception, comptées 0 € (à vérifier) : ' + window.KryptaxExport.rwSummary(u) + '.' : '') + (!rwOn() && txs.some(t => E.REWARDS.includes(t.type)) ? ' Récompenses (staking, airdrops, intérêts) : coût d’acquisition 0 € (par défaut).' : '') + (u.length || (!rwOn() && txs.some(t => E.REWARDS.includes(t.type))) ? ' Leur éventuelle imposition à la réception n’est pas calculée par Kryptax : à examiner.' : ''); }
-  function withPrec(x) { { const F = KP.fileList(txs).map(f => f.name); x.unread = lastAmb.filter(a => F.includes(a.f)).map(a => a.t); } const P = precOf((lastY[fyear] || { cessions: [] }).cessions); x.cessions.forEach((c, i) => { c.prec = SHOW_PREC ? (P.L[i] || '') : ''; }); x.prec = (SHOW_PREC && P.n ? precText(P) : '') + (lastIgn.length ? (SHOW_PREC && P.n ? ' ' : '') + lastIgn.join(', ') + ' : cours introuvable, valeur non incluse (récompenses).' : '') + rwNote(); x.prec = x.prec.trim(); { const ps = KP.priceSummary(livePrice, (lastY[fyear] || { cessions: [] }).cessions); x.sources = ps.exc; x.srcNote = ps.mention; } return x; }
+  function withPrec(x) { x.demo = !!(window.KryptaxDemo && KP.fileList(txs).some(f => KryptaxDemo.isDemo(f.name))); { const F = KP.fileList(txs).map(f => f.name); x.unread = lastAmb.filter(a => F.includes(a.f)).map(a => a.t); } const P = precOf((lastY[fyear] || { cessions: [] }).cessions); x.cessions.forEach((c, i) => { c.prec = SHOW_PREC ? (P.L[i] || '') : ''; }); x.prec = (SHOW_PREC && P.n ? precText(P) : '') + (lastIgn.length ? (SHOW_PREC && P.n ? ' ' : '') + lastIgn.join(', ') + ' : cours introuvable, valeur non incluse (récompenses).' : '') + rwNote(); x.prec = x.prec.trim(); { const ps = KP.priceSummary(livePrice, (lastY[fyear] || { cessions: [] }).cessions); x.sources = ps.exc; x.srcNote = ps.mention; } return x; }
   /* ---------- Blocage du PDF tant qu'une erreur est affichée ---------- */
   let blockers = [], pdfBusy = false;
   // Erreurs bloquantes, une phrase claire par cause ; rerun = le bouton « ↻ Relancer » aide
@@ -971,6 +974,7 @@
     if (e.target.id === 'print') window.print();
     if (e.target.id === 'rerun') $('#run').click();
     if (e.target.id === 'pdfx') downloadPdf();
+    if (e.target.id === 'biscopy') { const T = KryptaxBis.text(KryptaxBis.accounts(txs, fyear, plats), fyear), ok = x => { const o = $('#biscopied'); if (o) o.textContent = x ? 'Copié.' : 'Copie impossible : sélectionnez la liste à la main.'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(T).then(() => ok(1), () => ok(0)); else ok(0); }
   });
 
   /* ---------- Exemple fictif ---------- */

@@ -67,6 +67,7 @@ Kryptax est gratuit, mais **pas sans publicité** : une annonce peut s'afficher 
 
 ## Limites connues
 - **Ventes avant 2019 (France)** : elles relèvent d'un autre régime et ne se déclarent pas sur le 2086. Kryptax les utilise pour reconstituer l'historique et affiche un avertissement « ancien investisseur » ; leur calcul n'est qu'indicatif (effet sur la ligne 221 à faire vérifier).
+- **Exemple fictif** : le bouton « Essayer avec un exemple » (`demo.js`) charge un relevé inventé, jamais mélangé à vos fichiers.
 - **Formats de plateformes** : Binance, Kraken, Coinbase, Bitpanda, Bitvavo, Bitstamp, Crypto.com, OKX, Bybit, KuCoin, Gate.io, Bitget, MEXC, Bitfinex, Gemini, SwissBorg, Nexo et Ledger sont reconnus d'après la structure de leurs exports (`node testplatforms.js`, fichiers fictifs) ; les plateformes ajoutées en v3.03 n'ont pas encore été essayées sur de vrais relevés. Une opération inconnue est signalée « non lue », jamais devinée. Produits dérivés (marge, contrats) et prêts non traités.
 - **Plusieurs exchanges (France)** : vérifié sur des clients simulés (Binance, Kraken, Coinbase et Bitpanda mélangés, avec transferts ; `node testmulti.js`), pas encore sur de vrais relevés combinés. Importez l'historique de **tous** vos comptes : un dépôt sans retrait correspondant est signalé.
 - **Historiques anciens** : cours parfois indisponibles pour des dates anciennes ou des cryptos disparues (Kryptax les demande) ; plateformes fermées à importer en tableur générique.
@@ -93,7 +94,7 @@ Les fournisseurs de cours voient, comme pour tout site, votre **adresse IP**, l'
 - Soultes (216, 222) non gérées automatiquement (0 par défaut).
 - Fiscalité des récompenses (BNC, BIC…) non calculée.
 - La ligne 212 doit inclure tous vos portefeuilles : importez tous vos relevés.
-- N'oubliez pas le formulaire **3916-bis** pour chaque compte ouvert à l'étranger.
+- N'oubliez pas le formulaire **3916-bis** pour chaque compte ouvert à l'étranger. Kryptax liste les comptes repérés dans vos fichiers (`bis.js`), sans indiquer la société ni l'adresse de chaque plateforme : à lire dans ses conditions générales.
 - Mode U.S.A. : estimation à vérifier, non couverte par les points ci-dessus propres au 2086 ; voir les limites dans [docs/US-RULES.md](docs/US-RULES.md).
 - Pas de mode hors ligne.
 
