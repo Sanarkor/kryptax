@@ -203,6 +203,21 @@
       d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); });
       d.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...d.querySelectorAll('button,a[href]')]; if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
     } }
+  /* v3.06 : bloqueur de publicité. Si l'annonce (pause.js) n'a pas pu se charger ou s'afficher, le calcul et les PDF sont suspendus avec un message, dans les 6 pays.
+     Constat fait dans la page seulement : rien n'est enregistré ni transmis. */
+  { const TX = {
+      fr: ['Un bloqueur empêche Kryptax de fonctionner', 'Kryptax est gratuit grâce à une courte annonce, passable après 5 secondes. Désactivez votre bloqueur de publicité pour ce site, puis rechargez la page.', 'Sans bloqueur ? Un souci de connexion peut en être la cause : rechargez. Aucun cookie, aucun traceur : vos relevés restent sur votre appareil.', 'J’ai désactivé, recharger', 'Fermer'],
+      en: ['A blocker is preventing Kryptax from working', 'Kryptax is free thanks to one short ad, which you can skip after 5 seconds. Turn off your ad blocker for this site, then reload the page.', 'No blocker? A connection problem can be the cause: reload. No cookies, no trackers: your statements stay on your device.', 'It’s off, reload', 'Close'],
+      de: ['Ein Werbeblocker verhindert, dass Kryptax funktioniert', 'Kryptax ist kostenlos dank einer kurzen Anzeige, die Sie nach 5 Sekunden überspringen können. Deaktivieren Sie Ihren Werbeblocker für diese Website und laden Sie die Seite neu.', 'Kein Blocker? Ein Verbindungsproblem kann die Ursache sein: Laden Sie neu. Keine Cookies, keine Tracker: Ihre Auszüge bleiben auf Ihrem Gerät.', 'Deaktiviert, neu laden', 'Schließen'] };
+    const DEF = { '': 'fr', us: 'en', uk: 'en', de: 'de', ca: 'fr', au: 'en' }, RE = /^(us|uk|de|ca|au|)(validate|pdf|pdffull|pdfmain|pdffullmain|pdfx|run|rerun)$/;
+    let d = null;
+    window.KxStop = lang => { const T = TX[lang] || TX.en, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; return e; };
+      if (!d) { d = document.createElement('dialog'); d.id = 'kxstop'; d.className = 'kxstop'; d.setAttribute('aria-labelledby', 'kxstop-t'); document.body.appendChild(d); }
+      d.setAttribute('lang', TX[lang] ? lang : 'en'); d.textContent = ''; const h = mk('h2', '', '🛡️ ' + T[0]), go = mk('button', 'btn', T[3]), x = mk('button', 'btn ghost', T[4]), f = mk('p', 'kxstop-f', ''); h.id = 'kxstop-t'; go.type = x.type = 'button';
+      go.addEventListener('click', () => location.reload()); x.addEventListener('click', () => { d.close ? d.close() : d.removeAttribute('open'); }); f.append(go, x); d.append(h, mk('p', '', T[1]), mk('p', 'hint', T[2]), f);
+      if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
+    document.addEventListener('click', e => { if (window.KxAd) return; const b = e.target && e.target.closest && e.target.closest('button'), m = b && !b.disabled && RE.exec(b.id); if (!m) return;
+      e.preventDefault(); e.stopImmediatePropagation(); const s = m[1] && document.getElementById(m[1] + 'mode'); window.KxStop(((s && s.getAttribute('lang')) || DEF[m[1]]).slice(0, 2)); }, true); }
   /* Mentions légales et vie privée : <dialog> natif (Échap, focus, clic hors du cadre) */
   { const d = $('#privacy'), o = $('#privopen');
     if (d && o) {
