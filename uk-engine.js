@@ -68,11 +68,12 @@
       if (e.tz) t.tz = e.tz;
       if (e.type === 'BUY' || e.type === 'SELL' || e.type === 'SPEND') { t.amt = e.amt; t.cur = e.cur; t.feeAmt = e.feeAmt || e.feeCurAmt || 0;
         if (e.type === 'BUY' && e.feeQty > 0) { t.qty = Math.max(0, e.qty - e.feeQty); out.skipped.push({ line: e.line, why: 'fee paid in the token bought: quantity received net of the fee, fee not added to the cost', kept: true }); } }
+      else if (e.amt > 0) { t.amt = e.amt; t.cur = e.cur; }
       else if (e.type !== 'TRANSFER') noVal.push(e.line);
       if (t.qty > 0) push(out, t);
     }
-    if (noVal.length) noVal.forEach(l => out.skipped.push({ line: l, why: 'no GBP value in the Binance file (exchange between tokens or reward): value missing, not in the totals', kept: true }));
-    if (!B.tz) out.skipped.push({ line: 'file', why: 'time zone not given in the Binance file: times read in the zone chosen on this page', kept: true });
+    if (noVal.length) noVal.forEach(l => out.skipped.push({ line: l, why: 'no GBP value in the ' + (B.short || 'Binance') + ' file (exchange between tokens or reward): value missing, not in the totals', kept: true }));
+    if (!B.tz) out.skipped.push({ line: 'file', why: 'time zone not given in the ' + (B.short || 'Binance') + ' file: times read in the zone chosen on this page', kept: true });
     out.txs.sort((a, b) => a.date - b.date || a.line - b.line);
     return out;
   }

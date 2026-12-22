@@ -67,6 +67,8 @@ Kryptax est gratuit, mais **pas sans publicité** : une annonce peut s'afficher 
 
 ## Limites connues
 - **Ventes avant 2019 (France)** : elles relèvent d'un autre régime et ne se déclarent pas sur le 2086. Kryptax les utilise pour reconstituer l'historique et affiche un avertissement « ancien investisseur » ; leur calcul n'est qu'indicatif (effet sur la ligne 221 à faire vérifier).
+- **Formats de plateformes** : Binance, Kraken, Coinbase, Bitpanda, Bitvavo, Bitstamp, Crypto.com, OKX, Bybit, KuCoin, Gate.io, Bitget, MEXC, Bitfinex, Gemini, SwissBorg, Nexo et Ledger sont reconnus d'après la structure de leurs exports (`node testplatforms.js`, fichiers fictifs) ; les plateformes ajoutées en v3.03 n'ont pas encore été essayées sur de vrais relevés. Une opération inconnue est signalée « non lue », jamais devinée. Produits dérivés (marge, contrats) et prêts non traités.
+- **Plusieurs exchanges (France)** : vérifié sur des clients simulés (Binance, Kraken, Coinbase et Bitpanda mélangés, avec transferts ; `node testmulti.js`), pas encore sur de vrais relevés combinés. Importez l'historique de **tous** vos comptes : un dépôt sans retrait correspondant est signalé.
 - **Historiques anciens** : cours parfois indisponibles pour des dates anciennes ou des cryptos disparues (Kryptax les demande) ; plateformes fermées à importer en tableur générique.
 - **Volume** : testé sur des fichiers de quelques centaines d'opérations ; les historiques très longs ou très complexes sont moins testés.
 

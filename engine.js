@@ -171,6 +171,9 @@
   function apply(h, t) {
     const a = t.asset, q = netQty(t);
     const add = (x, n) => { h[x] = (h[x] || 0) + n; };
+    /* v3.03 : transfert apparié entre mes comptes : la crypto en route reste dans le patrimoine (212) ; seuls les frais de réseau sortent, à la date de l'envoi */
+    if (t.xferWith && t.xferIn) return;
+    if (t.xferWith && t.xferLoss != null) { add(a, -t.xferLoss); return; }
     switch (t.type) {
       case 'BUY': case 'EXCH_IN': case 'STAKING': case 'AIRDROP': case 'INTEREST': case 'RECEIVE': add(a, q); break;
       case 'SEND': if (t.sendChoice === 'ignore') return; if (t.sendChoice !== 'own') add(a, -q); break; /* vers mon portefeuille non importé : reste dans le patrimoine (212), seuls les frais sortent */
@@ -367,7 +370,7 @@
   const XFER_WIN = 48 * 3600e3, XFER_EARLY = 600e3, XFER_TOL = 0.03;
   function detectTransfers(txs, o) {
     o = o || {}; const win = o.win != null ? o.win : XFER_WIN;
-    for (const t of txs) if (t.xferWith) delete t.xferWith;
+    for (const t of txs) { if (t.xferWith) delete t.xferWith; if (t.xferIn) delete t.xferIn; if (t.xferLoss != null) delete t.xferLoss; }
     const sends = txs.filter(t => t.type === 'SEND' && !FIATS.includes(t.asset)), recs = txs.filter(t => t.type === 'RECEIVE' && !FIATS.includes(t.asset)), cand = [];
     for (const s of sends) for (const r of recs) {
       if (r.asset !== s.asset || (s.source && r.source && s.source === r.source)) continue;
@@ -378,9 +381,24 @@
     }
     cand.sort((x, y) => x.gap - y.gap || x.dt - y.dt);
     const used = new Set(), pairs = [];
-    for (const c of cand) { if (used.has(c.s) || used.has(c.r)) continue; used.add(c.s); used.add(c.r); c.s.xferWith = c.r.id; c.r.xferWith = c.s.id; if (c.s.sendChoice) delete c.s.sendChoice; pairs.push({ out: c.s, in: c.r, dt: c.dt }); }
+    const link = c => { if (used.has(c.s) || used.has(c.r)) return; used.add(c.s); used.add(c.r); c.s.xferWith = c.r.id; c.r.xferWith = c.s.id; if (c.s.sendChoice) delete c.s.sendChoice;
+      /* sortie réelle = envoyé − reçu, plus les frais connus s'ils ne sont pas déjà dans cet écart */
+      const g = Math.max(0, Math.abs(c.s.qty) - Math.abs(c.r.qty)), fq = Math.abs(c.s.feeQty || 0); c.s.xferLoss = fq > 0 && g < fq * (1 - 1e-6) ? g + fq : g; c.r.xferIn = 1;
+      pairs.push({ out: c.s, in: c.r, dt: c.dt }); };
+    for (const s of sends) if (s.xferPick) { const r = xferCands(s, recs).find(x => x.id === s.xferPick); if (r) link({ s, r, dt: Math.abs(r.date - s.date) }); } // dépôt désigné par l'utilisateur
+    cand.forEach(link);
     return pairs;
   }
+  /* v3.03 : dépôts qui pourraient correspondre à un retrait non apparié (frais élevés ou arrivée tardive) : même crypto, autre fichier, reçu entre 50 % et 100 % de l'envoi, sous 30 jours. Jamais appliqué sans choix. */
+  function xferCands(s, txs) {
+    const qs = Math.abs(s.qty || 0);
+    return txs.filter(r => r.type === 'RECEIVE' && !r.adjust && r.asset === s.asset && !(s.source && r.source && s.source === r.source) && (!r.xferWith || r.xferWith === s.id)
+      && r.date - s.date >= -XFER_EARLY && r.date - s.date <= 30 * 86400e3 && Math.abs(r.qty || 0) <= qs * (1 + 1e-6) && Math.abs(r.qty || 0) >= qs * 0.5).sort((x, y) => x.date - y.date);
+  }
+  /* v3.03 : dépôts sans retrait correspondant : prix d'achat inconnu (compté 0 €), historique d'un autre compte sans doute manquant */
+  function openReceives(txs) { return sortTx(txs).filter(t => t.type === 'RECEIVE' && !t.adjust && !FIATS.includes(t.asset) && Math.abs(t.qty || 0) > 0 && !t.xferWith); }
+  /* v3.03 : opérations du seul compte du relevé PDF (soldes de clôture) : ni les autres exchanges, ni l'appariement des transferts */
+  function statementTxs(txs) { return txs.filter(t => !t.platform || t.platform === 'Relevé').map(t => { const o = Object.assign({}, t); delete o.xferWith; delete o.xferIn; delete o.xferLoss; return o; }); }
   /* Retraits sans dépôt correspondant (à qualifier) ; avec done = true, aussi ceux déjà qualifiés */
   function openSends(txs, done) { return sortTx(txs).filter(t => t.type === 'SEND' && !FIATS.includes(t.asset) && Math.abs(t.qty || 0) > 0 && !t.xferWith && (done || !t.sendChoice)); }
   /* Contre-vérification avec un relevé en euros (texte collé ou CSV) : lignes « Vente de <ACTIF> » + date.
@@ -453,6 +471,6 @@
     }
     return out;
   }
-  const api = { parseFiatLegs, markStatementLegs, setSwapChoices, swapKey, isExempt, EXEMPT_LIMIT, parisDay, isCess, detectTransfers, openSends, parisParts, fromParis, parisYear, fmtParis, summary, stateAt, validateState, stateTs, balanceAdjustments, checkBalances, feeRatio, netQty, parseFiatSales, crossCheck, detectSwaps, fixText, currencyOf, fixQty, scaleToValue, FIATS, TYPES, CHECK, REWARDS, parseNum, parseDate, guessType, compute, byYear, neededPrices, holdingsAt, sortTx, STABLE_NOTE };
+  const api = { parseFiatLegs, markStatementLegs, setSwapChoices, swapKey, isExempt, EXEMPT_LIMIT, parisDay, isCess, detectTransfers, openSends, openReceives, xferCands, statementTxs, parisParts, fromParis, parisYear, fmtParis, summary, stateAt, validateState, stateTs, balanceAdjustments, checkBalances, feeRatio, netQty, parseFiatSales, crossCheck, detectSwaps, fixText, currencyOf, fixQty, scaleToValue, FIATS, TYPES, CHECK, REWARDS, parseNum, parseDate, guessType, compute, byYear, neededPrices, holdingsAt, sortTx, STABLE_NOTE };
   if (typeof module !== 'undefined') module.exports = api; else root.KryptaxEngine = api;
 })(this);
