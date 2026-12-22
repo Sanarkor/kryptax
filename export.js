@@ -144,6 +144,7 @@ var KX_DISCLAIMER = "Kryptax est un outil gratuit, à code source disponible, d'
     if (!n) lines.unshift(['Cessions', `Aucune cession imposable${x.year ? ' en ' + x.year : ''} : rien a reporter sur la 2086.`]);
     if (!simple && x.prec) lines.push(['Précision des cours', x.prec]);
     if (!simple && n && x.sources && x.sources.length) lines.push(['Cours hors minute/seconde (l. 212)', x.sources.join(' ; ') + '.']); // v2.61 : exceptions seules (pagination normale), pas d'annexe
+    if (x.demo) lines.push(['EXEMPLE FICTIF', 'Montants inventés pour la démonstration : ne pas déclarer.']);
     if (x.unread && x.unread.length) lines.push(['Lignes du relevé non importées (à vérifier)', x.unread.length + ' : ' + x.unread.join(' ; ') + '. Non comptées dans le calcul.']);
     lines.push(['Échanges crypto -> crypto exclus', `${x.swapCount} (non imposables)`]);
     let y = doc.lastAutoTable.finalY + 4; const need = lines.length * 5.2 + 4;
