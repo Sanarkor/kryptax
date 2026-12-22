@@ -8,7 +8,7 @@
    Pour une vraie annonce plus tard : remplacer label/title/text/cta (et img, image placée dans le dépôt) dans ADS et donner une url. */
 (function (root) {
   'use strict';
-  const SKIP_AFTER = 5, MIN_GAP_MS = 10 * 60 * 1000; // passer après 5 s ; au plus une annonce toutes les 10 minutes (mémoire vive seulement)
+  const SKIP_AFTER = 5, MIN_GAP_MS = 5 * 60 * 1000; // passer après 5 s ; au plus une annonce toutes les 5 minutes (mémoire vive seulement)
   const ADS = {
     fr: { label: 'Pub fictive', title: 'Votre marque ici', text: 'Exemple d’emplacement publicitaire. Kryptax est en bêta : toutes les publicités affichées sont fictives, aucune marque réelle n’est présentée.', cta: 'Découvrir l’offre', url: '', img: '',
       wait: 'Votre PDF se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitCalc: 'Votre résultat se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitRead: 'Lecture de votre fichier : une petite pub pour patienter, que vous pourrez passer dans un instant.', reading: 'Lecture de votre fichier…', skipIn: 'Passer dans {n} s', skip: 'Passer l’annonce ›', fake: 'Pub fictive : ce bouton mènera au site de l’annonceur.', note: 'Pub fictive (bêta) intégrée à la page : aucun cookie, aucun traceur.' },
