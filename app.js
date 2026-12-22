@@ -21,7 +21,7 @@
     ['footer .law', null], ['footer .disclaim', 'Kryptax is a free, source-available tool. It is not tax, financial or legal advice. You remain solely responsible for checking your data.'],
     ['#whyopen .fl', 'Why Kryptax?'], ['#whyopen .fs', 'Why?'],
     ['#kofi2 > span', '🍺 Support Kryptax'], ['#kofi2', '', 'aria-label', 'Support Kryptax, thank you'],
-    ['#whyclose', '', 'aria-label', 'Close'], ['#whytitle', 'Why I built Kryptax'], ['#whylim', 'Known limits: Kryptax is mainly checked on recent histories. With old purchases, closed exchanges or coins that no longer exist, prices may be missing: Kryptax will ask you for them. Large or very complex histories have been tested less. Check every amount.'],
+    ['#whyclose', '', 'aria-label', 'Close'], ['#whytitle', 'Why I built Kryptax'], ['#whylim', 'Known limits: combining several exchanges is checked on simulated cases, not yet on real combined statements. Kryptax is mainly checked on recent histories. With old purchases, closed exchanges or coins that no longer exist, prices may be missing: Kryptax will ask you for them. Large or very complex histories have been tested less. Check every amount.'],
     ['#why .pv-in > p:nth-of-type(2)', 'I started with crypto in 2026 and found that getting a simple report often costs money. So I built my own tool and I give it to everyone.'],
     ['#why .pv-in > p:nth-of-type(3)', 'Free, source-available, no account, and your data stays on your device. The U.S.A. version is under construction: we’re building it together. If it helped you, a cold beer is always appreciated 🍺'],
     ['#merciclose', '', 'aria-label', 'Close'], ['#mercititle', 'Thanks for your support 🙏'],
@@ -65,7 +65,7 @@
     const DEG = new Map([['header .sub2', 'Kostenlos, Quellcode verfügbar und anonym: Sie behalten die volle Kontrolle über Ihre Daten.'], ['#kxsafe-h', 'Ihre Auszüge verlassen nie Ihr Gerät'], ['#kxsafe-p', 'In Zeiten von Cyberangriffen und Datenlecks rechnet Kryptax alles und erstellt Ihr PDF in Ihrem Browser: ohne Konto und ohne Server, ohne Ihre Auszüge an irgendeine Stelle weiterzugeben. Und jeder kann den Code prüfen.'], ['#kxpc', '💻 Tipp: Kryptax funktioniert gut auf dem Handy, ist am Computer aber noch angenehmer (größerer Bildschirm, Dateien leichter zu finden).'], ['.regions|aria-label', 'Land'],
       ['footer .disclaim', 'Kryptax ist ein kostenloses Werkzeug mit verfügbarem Quellcode. Es ist keine Steuer-, Finanz- oder Rechtsberatung. Sie bleiben allein verantwortlich für die Prüfung Ihrer Daten.'],
       ['#whyopen .fl', 'Warum Kryptax?'], ['#whyopen .fs', 'Warum?'], ['#kofi2 > span', '🍺 Kryptax unterstützen'], ['#kofi2|aria-label', 'Kryptax unterstützen, danke'],
-      ['#whyclose|aria-label', 'Schließen'], ['#whytitle', 'Warum ich Kryptax gebaut habe'], ['#whylim', 'Bekannte Grenzen: Kryptax ist vor allem an jüngeren Verläufen geprüft. Bei alten Käufen, geschlossenen Börsen oder nicht mehr existierenden Coins können Kurse fehlen: Kryptax fragt Sie danach. Sehr große oder komplexe Verläufe sind weniger getestet. Prüfen Sie jeden Betrag.'],
+      ['#whyclose|aria-label', 'Schließen'], ['#whytitle', 'Warum ich Kryptax gebaut habe'], ['#whylim', 'Bekannte Grenzen: Mehrere Börsen zusammen sind an simulierten Fällen geprüft, noch nicht an echten kombinierten Auszügen. Kryptax ist vor allem an jüngeren Verläufen geprüft. Bei alten Käufen, geschlossenen Börsen oder nicht mehr existierenden Coins können Kurse fehlen: Kryptax fragt Sie danach. Sehr große oder komplexe Verläufe sind weniger getestet. Prüfen Sie jeden Betrag.'],
       ['#why .pv-in > p:nth-of-type(2)', 'Ich habe 2026 mit Krypto angefangen und festgestellt, dass ein einfacher Bericht oft Geld kostet. Also habe ich mein eigenes Werkzeug gebaut und gebe es allen.'],
       ['#why .pv-in > p:nth-of-type(3)', 'Kostenlos, Quellcode verfügbar, ohne Konto, und Ihre Daten bleiben auf Ihrem Gerät. Die U.S.A.-Version ist im Aufbau: wir bauen sie gemeinsam. Wenn es Ihnen geholfen hat, ist ein kühles Bier immer willkommen 🍺'],
       ['#merciclose|aria-label', 'Schließen'], ['#mercititle', 'Danke für Ihre Unterstützung 🙏'],
@@ -183,6 +183,16 @@
   const guessMap = KF.guessMap;
   /* v2.71 : le nom du titulaire n'est JAMAIS enregistré dans le navigateur : mémoire vive seulement, pour vérifier pendant la session
      que tous les fichiers importés appartiennent à la même personne. Une ancienne valeur (versions ≤ 2.70) est effacée au chargement. */
+  /* v3.03 : deux exchanges exportent souvent le même nom de fichier (« transactions.csv ») : même nom + même contenu = ignoré ; même nom + contenu différent = ajouté sous « nom (2) ».
+     Empreinte du contenu seulement (aucune donnée lisible). */
+  let curSig = '', sigs = load('kryptax.sigs', {});
+  const sigOf = u => { let a = 2166136261, b = 5381; for (let i = 0; i < u.length; i++) { a = Math.imul(a ^ u[i], 16777619); b = Math.imul(b, 33) + u[i] | 0; } return u.length + '-' + (a >>> 0).toString(36) + '-' + (b >>> 0).toString(36); };
+  function uniqName(name) {
+    const L = KP.fileList(txs).map(f => f.name), m = name.match(/^(.*?)(\.[^.]*)?$/), nm = k => k < 2 ? name : m[1] + ' (' + k + ')' + (m[2] || ''); let k = 1;
+    for (; L.includes(nm(k)); k++) if (!sigs[nm(k)] || sigs[nm(k)] === curSig) { holdInfo = 'Fichier déjà ajouté, ignoré : ' + name; renderFiles(); return null; }
+    if (k > 1) holdInfo = `« ${name} » : même nom qu’un fichier déjà ajouté mais contenu différent, ajouté sous « ${nm(k)} ».`;
+    sigs[nm(k)] = curSig; try { localStorage.setItem('kryptax.sigs', JSON.stringify(sigs)); } catch (e) {} return nm(k);
+  }
   let holders = {}, holdInfo = ''; try { localStorage.removeItem('kryptax.holders'); } catch (e) {}
   /* « Pourquoi Kryptax ? » : <dialog> modal natif (Échap, focus gardé dans la fenêtre), fermeture par la croix ou un clic hors du cadre */
   { const d = $('#why'), o = $('#whyopen'), x = $('#whyclose');
@@ -206,7 +216,7 @@
     showErr('');
     holdInfo = '';
     for (const file of files) { try {
-      if (KP.fileList(txs).some(f => f.name === file.name)) { holdInfo = 'Fichier déjà ajouté, ignoré : ' + file.name; renderFiles(); continue; }
+      curSig = sigOf(new Uint8Array(await file.arrayBuffer()));
       if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') { await importPdf(file); continue; }
       { const al = /\.(txt|kx)$/i.test(file.name) ? KP.anonLines(new Uint8Array(await file.arrayBuffer())) : null; if (al) { await importLines(file, al); continue; } } // v2.84 : relevé PDF anonymisé
       if (/\.xlsx?$/i.test(file.name)) {
@@ -256,6 +266,7 @@
     const hw = head.filter((l, i) => ah[i] !== l && /^\[/.test(ah[i])).join(' ').replace(/[^A-Za-zÀ-ÿ'’ -]+/g, ' '); // mots des lignes masquées en tête (nom sans libellé, ville…)
     const file = { name: anonName(file0.name, holder0 + ' ' + hw) };
     { const B = KF.binancePdfRows && KF.binancePdfRows(lines); if (B) { showMapping(file.name, B, false); if (B.info.unread) showErr(file.name + ' : ' + B.info.unread + ' ligne(s) d’opération du PDF Binance non lue(s), à vérifier.', true); return; } } // v2.42 : relevé PDF Binance « Transaction History » = même lecture que le CSV
+    { const un = uniqName(file.name); if (!un) return; file.name = un; }
     const r = KP.parsePdfLines(lines);
     if (!r.rows.length && !r.fiat.length && !r.rows2.length) return showErr(file.name + ' : aucune opération crypto trouvée dans ce PDF.' + (r.amb.length ? ' ' + r.amb.length + ' ligne(s) ambiguë(s) non importée(s) : ' + r.amb.map(a => a.why).join(' ; ') + '.' : ''));
     holders[file.name] = holder0; // en mémoire seulement (jamais enregistré, v2.71)
@@ -279,7 +290,7 @@
   /* v2.65 : relevés importés avant v2.65 (sans marque) : marquage depuis les lignes « Vente de / Achat de » déjà conservées, sans réimport */
   try { const old = txs.filter(t => t.platform === 'Relevé' && t.stmtLedger == null); if (fiatText && old.length && E.markStatementLegs(old, fiatText)) { E.detectSwaps(txs); save(); } } catch (e) {}
   function showMapping(name0, rows, isXlsx) {
-    const name = anonName(name0, KP.holderFromRows(rows)); // v2.97 : pas de nom du titulaire dans le nom de fichier conservé
+    const name = uniqName(anonName(name0, KP.holderFromRows(rows))); if (!name) return; // v2.97 : pas de nom du titulaire dans le nom de fichier conservé
     if (rows.length < 2) return showErr(name + ' : fichier vide.');
     const fmt = KF.detect(rows);
     if (fmt) {
@@ -423,13 +434,19 @@
   const XCH = [['own', 'Vers mon portefeuille non importé'], ['gift', 'Frais, perte ou don'], ['sale', 'Paiement ou vente oubliée'], ['ignore', 'Ignorer']];
   function renderXfers() {
     const el = $('#xfers'); if (!el) return;
-    const L = E.openSends(txs, true), open = L.filter(t => !t.sendChoice).length, np = txs.filter(t => t.type === 'SEND' && t.xferWith).length;
-    const rb = reconBox();
+    const L = E.sortTx(E.openSends(txs, true).concat(txs.filter(t => t.type === 'SEND' && t.xferWith && t.xferPick))), open = L.filter(t => !t.sendChoice && !t.xferWith).length, np = txs.filter(t => t.type === 'SEND' && t.xferWith).length;
+    const rb = reconBox() + inBox();
     if (!L.length && !np && !rb) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     el.innerHTML = rb + (np ? `<p class="ok">↔️ ${np} transfert${np > 1 ? 's' : ''} entre vos comptes reconnu${np > 1 ? 's' : ''} (retrait + dépôt) : non imposable${np > 1 ? 's' : ''}.</p>` : '') + (L.length ? `<div class="xbox${open ? ' xopen' : ''}"><p class="xtitle">${open ? `⚠️ ${open} retrait${open > 1 ? 's' : ''} sans dépôt correspondant : que sont-ils devenus ?` : '✅ Retraits qualifiés'}</p>
       <p class="hint">Choisir avant l’export PDF. Portefeuille non importé : reste dans le portefeuille (212). Frais, perte ou don : sort sans être imposé. Paiement ou vente oubliée : cession imposable au cours du moment.</p>
-      <ul class="xlist">${L.map(t => `<li data-xf="${esc(t.id)}"><span class="xwhat"><b>${num(t.qty)} ${esc(t.asset)}</b> · ${dt(t.date)}</span><select aria-label="Traitement du retrait de ${num(t.qty)} ${esc(t.asset)}"><option value="">— Choisir —</option>${XCH.map(([v, l]) => `<option value="${v}"${t.sendChoice === v ? ' selected' : ''}>${l}</option>`).join('')}</select></li>`).join('')}</ul></div>` : '');
+      <ul class="xlist">${L.map(t => `<li data-xf="${esc(t.id)}"><span class="xwhat"><b>${num(t.qty)} ${esc(t.asset)}</b> · ${dt(t.date)}</span><select aria-label="Traitement du retrait de ${num(t.qty)} ${esc(t.asset)}"><option value="">— Choisir —</option>${E.xferCands(t, txs).slice(0, 5).map(r => `<option value="pick:${esc(r.id)}"${t.xferWith === r.id ? ' selected' : ''}>C’est le dépôt de ${num(r.qty)} ${esc(r.asset)} du ${dt(r.date)}</option>`).join('')}${XCH.map(([v, l]) => `<option value="${v}"${t.sendChoice === v ? ' selected' : ''}>${l}</option>`).join('')}</select></li>`).join('')}</ul></div>` : '');
+  }
+  /* v3.03 : dépôts sans retrait correspondant (plusieurs exchanges, un historique manquant) : signalés, jamais bloquants */
+  function inBox() {
+    const L = E.openReceives(txs); if (!L.length) return '';
+    const s = L.length > 1 ? 's' : '';
+    return `<div class="note warn" id="openrecv">⚠️ ${L.length} dépôt${s} de crypto sans retrait correspondant : ${L.slice(0, 5).map(t => num(t.qty) + ' ' + esc(t.asset) + ' (' + dt(t.date) + ')').join(', ')}${L.length > 5 ? '…' : ''}. Si cette crypto vient d’un autre exchange ou portefeuille à vous, importez aussi son historique : sinon son prix d’achat est compté 0 € et votre plus-value est surévaluée.</div>`;
   }
   /* Valeurs à confirmer (virgule perdue ambiguë, valeur manquante sans cours) : même principe que les retraits orphelins */
   function reconBox() {
@@ -446,7 +463,7 @@
       t.recon = (t.recon || []).filter(r => r.field !== R.field).concat({ field: R.field, raw: String(t.qtyRaw != null ? t.qtyRaw : '(vide)'), val: v, method: 'choisie par vous', conf: 'élevée' });
       delete t.reconPending; cancelAuto(); save(); dirty = true; window.__kxDone = false; renderTx(); pdfState(); return; }
     const li = e.target.closest('li[data-xf]'); if (!li) return; const t = txs.find(x => String(x.id) === li.dataset.xf); if (!t) return;
-    if (e.target.value) t.sendChoice = e.target.value; else delete t.sendChoice;
+    delete t.xferPick; delete t.sendChoice; if (/^pick:/.test(e.target.value)) t.xferPick = e.target.value.slice(5); else if (e.target.value) t.sendChoice = e.target.value; E.detectSwaps(txs);
     cancelAuto(); save(); dirty = true; window.__kxDone = false; renderTx(); pdfState();
   });
   $('#swaps') && $('#swaps').addEventListener('click', e => {
@@ -502,12 +519,12 @@
   /* ---------- Soldes de clôture du relevé PDF ---------- */
   function renderBalances() {
     const el = $('#balances'); if (!pdfBal || !txs.length) { el.innerHTML = ''; return; }
-    const rows = E.checkBalances(txs, pdfBal.closing, pdfBal.to, opening), bad = rows.filter(b => !b.ok);
+    const rows = E.checkBalances(E.statementTxs(txs), pdfBal.closing, pdfBal.to, opening), bad = rows.filter(b => !b.ok);
     el.innerHTML = `<details><summary>📊 Soldes de clôture : relevé PDF vs calculés — ${bad.length ? bad.length + ' écart(s)' : 'aucun écart ✓'}</summary>
       <p class="hint">Fin de période du relevé : ${isFinite(pdfBal.to) ? dt(pdfBal.to) : '?'}. Les petits écarts viennent des frais affichés arrondis ; un gros écart signale une opération manquante.</p>
       <div class="scroll"><table><tr><th>Actif</th><th class="n">Relevé</th><th class="n">Calculé</th><th class="n">Écart</th><th></th></tr>${rows.map(b => `<tr><td>${esc(b.asset)}</td><td class="n">${num(b.expected)}</td><td class="n">${num(b.computed)}</td><td class="n ${b.ok ? '' : 'neg'}">${b.ok ? '0' : num(b.diff)}</td><td>${b.ok ? '✓' : '⚠'}</td></tr>`).join('')}</table></div>
       ${bad.length ? '<button id="baladj" class="small">Ajouter des lignes d’ajustement pour aligner sur le relevé</button>' : ''}</details>`;
-    const btn = $('#baladj'); if (btn) btn.onclick = () => { txs = txs.concat(E.balanceAdjustments(txs, pdfBal.closing, pdfBal.to, opening).map(t => Object.assign({ id: uid(), platform: 'Relevé', feeInKind: true }, t))); save(); renderTx(); };
+    const btn = $('#baladj'); if (btn) btn.onclick = () => { txs = txs.concat(E.balanceAdjustments(E.statementTxs(txs), pdfBal.closing, pdfBal.to, opening).map(t => Object.assign({ id: uid(), platform: 'Relevé', feeInKind: true }, t))); save(); renderTx(); };
   }
   /* ---------- État reporté au 31/12 ---------- */
   function renderOpening() {
@@ -745,7 +762,7 @@
     const exportsHtml = '<p class="exports"><button id="pdfx" class="btn">Voir le PDF</button> <button id="print" class="ghost" hidden>Imprimer</button></p><p id="pdfmsg" class="note warn pdfmsg" role="status" aria-live="polite" hidden></p>';
     /* v2.96 : « ancien investisseur » — seulement s'il y a des ventes avant 2019 (régime du 2086 = cessions depuis le 1er janvier 2019) */
     const old = Object.keys(Y).filter(k => +k < 2019).sort(), oldWarn = old.length ? `<div class="note warn" id="oldinv"><b>⚠️ Ancien investisseur : ventes antérieures à 2019 détectées (${old.map(esc).join(', ')}).</b> Elles relèvent d’un autre régime fiscal et ne se déclarent pas sur le formulaire 2086. Kryptax s’en sert pour reconstituer votre historique, mais leur calcul n’est donné qu’à titre indicatif. Leur effet sur vos déclarations suivantes (ligne 221) est à faire vérifier par un professionnel ou par l’administration fiscale.</div>` : '';
-    h = '<div id="detail" hidden>' + h + '</div>' + rwWarn(Y) + oldWarn + cmpBlock(Y) + exportsHtml; // comparaison neutre visible, hors du détail masqué // détail masqué (gardé pour le code et l'export)
+    h = '<div id="detail" hidden>' + h + '</div>' + rwWarn(Y) + oldWarn + inBox().replace('id="openrecv"', 'id="openrecv2"') + cmpBlock(Y) + exportsHtml; // comparaison neutre visible, hors du détail masqué // détail masqué (gardé pour le code et l'export)
     const X = window.KryptaxExport;
     if (X) {
       const now = new Date().getFullYear(), yrs = X.yearOptions(Y, now); if (!X.selectable(fyear, now)) fyear = X.defaultYear(Y, now);

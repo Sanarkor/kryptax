@@ -197,7 +197,7 @@
       else if (k && q > 0) push({ type: k, asset: a, qty: q, eur: opt.eur || 0 }, date, raw);
       else if (/fee|frais/.test(norm(raw)) && q < 0) push({ type: 'FEE', asset: a, qty: q, eur: 0 }, date, raw);
       else if (/deposit|receive|incoming|depot|reception/.test(norm(raw)) || (q > 0 && /transfer|withdraw/.test(norm(raw)) === false && opt.loose)) push({ type: 'RECEIVE', asset: a, qty: q, eur: opt.eur || 0 }, date, raw);
-      else if (/withdraw|send|outgoing|retrait|envoi/.test(norm(raw))) push({ type: 'SEND', asset: a, qty: q, eur: opt.eur || 0 }, date, raw);
+      else if (/withdraw|send|outgoing|retrait|envoi/.test(norm(raw))) push({ type: 'SEND', asset: a, qty: q, eur: opt.eur || 0, ...(opt.feeQty ? { feeQty: opt.feeQty } : {}) }, date, raw);
       else if (/card spending|card payment|paiement/.test(norm(raw)) && q < 0) push({ type: 'PAY', asset: a, qty: q, eur: opt.eur || 0 }, date, raw);
       else if (q > 0 && /transfer/.test(norm(raw))) push({ type: 'RECEIVE', asset: a, qty: q, eur: opt.eur || 0 }, date, raw);
       else if (q < 0 && /transfer/.test(norm(raw))) push({ type: 'SEND', asset: a, qty: q, eur: opt.eur || 0 }, date, raw);
@@ -296,7 +296,7 @@
         if (fq && fa && fa !== a && !FIAT.includes(fa)) push({ type: 'FEE', asset: fa, qty: fq, eur: 0 }, date, 'Frais');
         if (nt === 'buy') push(Object.assign({ type: 'BUY', asset: a, qty: q }, money, extra), date, ty);
         else if (nt === 'sell') push(Object.assign({ type: 'SELL', asset: a, qty: q }, money, extra), date, ty);
-        else if (!single(date, ty + (nt === 'transfer' ? (io === 'incoming' ? ' incoming' : ' outgoing') : ''), a, io === 'outgoing' ? -q : q, { eur: fiat === 'EUR' ? v : 0 })) bad.push(i);
+        else if (!single(date, ty + (nt === 'transfer' ? (io === 'incoming' ? ' incoming' : ' outgoing') : ''), a, io === 'outgoing' ? -q : q, { eur: fiat === 'EUR' ? v : 0, feeQty: io === 'outgoing' ? extra.feeQty : 0 })) bad.push(i); // v3.03 : frais de retrait en crypto déduits
       });
     }
     return { txs: out, bad, skipped, format: fmt.label, tzNote };

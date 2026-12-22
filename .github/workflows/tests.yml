@@ -66,6 +66,8 @@ jobs:
         run: node testhelp.js > out-help.txt; s=$?; cat out-help.txt; ! grep -q "ÉCHEC" out-help.txt && exit $s
       - name: Scénarios de référence fictifs (testscenarios.mjs)
         run: node testscenarios.mjs > out-scen.txt; s=$?; cat out-scen.txt; ! grep -q "ÉCHEC" out-scen.txt && exit $s
+      - name: Plusieurs exchanges, clients simulés (testmulti.js)
+        run: node testmulti.js > out-multi.txt; s=$?; cat out-multi.txt; ! grep -q "ÉCHEC" out-multi.txt && exit $s
       - name: Champs obligatoires AU / US (testreq.js, jsdom)
         run: JSDOM_PATH=/tmp/jd/node_modules/jsdom node testreq.js > out-req.txt; s=$?; cat out-req.txt; ! grep -q "ÉCHEC" out-req.txt && exit $s
       - name: Rapprochements, interface (testswapui.js, jsdom)
