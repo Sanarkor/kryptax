@@ -195,5 +195,5 @@ for (const [c, cur, z] of [['us', 'USD', 'America/New_York'], ['uk', 'GBP', 'Eur
 { // Volet « Ma plateforme est-elle reconnue ? » : même liste que les profils réellement lus, dans les 6 pays ; « vrais relevés » réservé à Revolut
   const ih = require('fs').readFileSync(__dirname + '/index.html', 'utf8'), want = [...new Set(F.FORMATS.map(f => PR.forFormat(f.id).platform))].sort().join();
   for (const id of ['plats', 'usplats', 'ukplats', 'deplats', 'caplats', 'auplats']) { const d = (ih.match(new RegExp('<details class="plats" id="' + id + '">.*?</details>', 's')) || [''])[0], li = [...d.matchAll(/<li>([^<]+)<\/li>/g)].map(m => m[1]).sort().join(), real = [...d.matchAll(/<li class="ok">([^<]+)</g)].map(m => m[1]).join();
-    const good = li === want && real === (id === 'plats' ? 'Revolut (PDF)' : ''); chk(good, 'Volet des plateformes à jour (' + id + ')'); if (!good) console.log(li, '\n', want, real); } }
+    const good = li === want && real === (id === 'plats' ? 'Revolut' : ''); chk(good, 'Volet des plateformes à jour (' + id + ')'); if (!good) console.log(li, '\n', want, real); } }
 console.log(ok ? 'testplatforms : tout est OK' : 'testplatforms : ÉCHEC'); process.exit(ok ? 0 : 1);
