@@ -8,7 +8,7 @@
   'use strict';
   const TO = 'sanarkor.app@gmail.com';
   const L = {
-    fr: { btn: 'Aidez-moi à améliorer Kryptax', title: 'Aidez-moi à améliorer Kryptax 🤝',
+    fr: { btn: 'Aidez-moi à améliorer Kryptax', hint: 'Un relevé anonymisé de votre plateforme m’aide à la vérifier (facultatif).', title: 'Aidez-moi à améliorer Kryptax 🤝',
       intro: 'Kryptax est vérifié sur des cas types, mais pas encore sur assez de vrais relevés. Si vous le souhaitez, vous pouvez m’envoyer votre relevé anonymisé : il servira uniquement à vérifier et améliorer la lecture des fichiers et les calculs.',
       free: 'C’est entièrement facultatif : aucune obligation, aucune contrepartie. Si vous l’envoyez, c’est de votre plein gré.',
       s1: '1. Choisissez votre relevé (PDF, CSV ou Excel)', s1h: 'Il est lu et anonymisé dans votre navigateur : rien n’est envoyé à ce stade.',
@@ -19,7 +19,7 @@
       share: '📤 Envoyer avec la pièce jointe', shareh: 'Choisissez Gmail ou Mail : le fichier est déjà joint et le message pré-rempli. L’adresse sanarkor.app@gmail.com est copiée : collez-la dans « À ».', copied: 'Adresse copiée : collez-la dans « À ».', orMail: 'Ou, sans pièce jointe automatique :', to: 'Destinataire',
       close: 'Fermer', none: 'Aucun texte lisible dans ce fichier.', masked: 'éléments masqués', reading: 'Lecture du fichier…',
       subject: 'Kryptax : relevé anonymisé pour améliorer l’appli', body: 'Bonjour,\n\nVoici un relevé anonymisé pour aider à améliorer Kryptax (fichier joint : {file}).\nJe l’envoie de mon plein gré, sans obligation.\n\nPays de la page : {page}\nPlateforme : \nProblème rencontré (facultatif) : \n\n' },
-    en: { btn: 'Help me improve Kryptax', title: 'Help me improve Kryptax 🤝',
+    en: { btn: 'Help me improve Kryptax', hint: 'An anonymized statement from your platform helps me check it (optional).', title: 'Help me improve Kryptax 🤝',
       intro: 'Kryptax is checked on sample cases, but not yet on enough real statements. If you wish, you can send me your anonymized statement: it will only be used to check and improve how files are read and how amounts are computed.',
       free: 'This is entirely optional: no obligation, nothing in return. If you send it, you do so of your own free will.',
       s1: '1. Choose your statement (PDF, CSV or Excel)', s1h: 'It is read and anonymized in your browser: nothing is sent at this stage.',
@@ -30,7 +30,7 @@
       share: '📤 Send with the attachment', shareh: 'Choose Gmail or Mail: the file is already attached and the message prefilled. The address sanarkor.app@gmail.com is copied: paste it into “To”.', copied: 'Address copied: paste it into “To”.', orMail: 'Or, without an automatic attachment:', to: 'To',
       close: 'Close', none: 'No readable text in this file.', masked: 'items masked', reading: 'Reading the file…',
       subject: 'Kryptax: anonymized statement to improve the app', body: 'Hello,\n\nHere is an anonymized statement to help improve Kryptax (attached file: {file}).\nI send it of my own free will, with no obligation.\n\nCountry page: {page}\nPlatform: \nProblem encountered (optional): \n\n' },
-    de: { btn: 'Helfen Sie mir, Kryptax zu verbessern', title: 'Helfen Sie mir, Kryptax zu verbessern 🤝',
+    de: { btn: 'Helfen Sie mir, Kryptax zu verbessern', hint: 'Ein anonymisierter Auszug Ihrer Plattform hilft mir, sie zu prüfen (freiwillig).', title: 'Helfen Sie mir, Kryptax zu verbessern 🤝',
       intro: 'Kryptax ist an Beispielfällen geprüft, aber noch nicht an genügend echten Kontoauszügen. Wenn Sie möchten, können Sie mir Ihren anonymisierten Auszug senden: Er dient nur dazu, das Einlesen der Dateien und die Berechnungen zu prüfen und zu verbessern.',
       free: 'Das ist völlig freiwillig: keine Verpflichtung, keine Gegenleistung. Wenn Sie ihn senden, tun Sie es aus freiem Willen.',
       s1: '1. Wählen Sie Ihren Auszug (PDF, CSV oder Excel)', s1h: 'Er wird in Ihrem Browser gelesen und anonymisiert: In diesem Schritt wird nichts gesendet.',
@@ -184,23 +184,16 @@
       a.href = URL.createObjectURL(b); if (pdfBlob) { a.target = '_blank'; a.rel = 'noopener'; } a.download = outName; doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
-  /* v2.82 : bouton à côté de « Bêta » dans le bandeau de chaque pays en bêta (remis si le bandeau est réécrit au changement de langue) ;
-     en pied de page seulement sur la page France (pas de bandeau bêta). */
+  /* v3.04 : un seul bouton par pays, juste sous le volet « Ma plateforme est-elle reconnue ? » (avant : ligne en haut de page en France, bandeau « Bêta » ailleurs) */
   function mount(doc) {
-    /* v2.84 : page France : ligne en haut de page, au même niveau que le bandeau « Bêta » des autres pays (sans étiquette Bêta) */
     const main = doc.querySelector('main'); if (!main || doc.getElementById('kxhelpbtn')) return;
-    const bar = el(doc, 'p', 'kxfrbar'); bar.id = 'kxfrbar';
-    const b = el(doc, 'button', 'small kxhelpbeta kxhelpbtn'); b.type = 'button'; b.id = 'kxhelpbtn'; b.setAttribute('aria-haspopup', 'dialog');
-    bar.appendChild(b); bar.appendChild(el(doc, 'span', 'kxfrbar-t', 'Vérifié sur des cas types : vos relevés anonymisés m’aident à fiabiliser Kryptax (facultatif).'));
-    main.parentNode.insertBefore(bar, main); b.addEventListener('click', () => open(doc));
-    const beta = () => { for (const [id, , def] of PAGES) { const sec = doc.getElementById(id), ban = sec && sec.querySelector('.usbeta'); if (!ban) continue;
-      const l = ((sec.getAttribute('lang') || def).slice(0, 2)), lang = L[l] ? l : 'en', txt = '🤝 ' + L[lang].btn;
-      let x = ban.querySelector('.kxhelpbeta'); if (!x) { x = el(doc, 'button', 'small kxhelpbeta'); x.type = 'button'; x.setAttribute('aria-haspopup', 'dialog'); x.addEventListener('click', () => open(doc));
-        const tag = ban.querySelector('.betatag'); if (tag) tag.insertAdjacentElement('afterend', x); else ban.insertBefore(x, ban.firstChild); }
-      if (x.textContent !== txt) x.textContent = txt; } };
-    const sync = () => { const c = current(doc); b.textContent = '🤝 ' + L[c.lang].btn; bar.hidden = c.page !== 'France' || !!main.hidden; beta(); };
+    const items = [];
+    doc.querySelectorAll('details.plats').forEach(p => { const fr = p.id === 'plats', sec = fr ? null : p.closest('.usmode'), pg = sec && PAGES.find(x => x[0] === sec.id); if (!fr && !pg) return;
+      const box = el(doc, 'div', 'kxhelpbox'), b = el(doc, 'button', 'small kxhelpbeta'), t = el(doc, 'span', 'kxhelphint'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); if (fr) b.id = 'kxhelpbtn';
+      b.addEventListener('click', () => open(doc)); box.appendChild(b); box.appendChild(t); p.insertAdjacentElement('afterend', box); items.push({ sec, def: pg && pg[2], b, t }); });
+    const sync = () => items.forEach(({ sec, def, b, t }) => { const l = sec ? (sec.getAttribute('lang') || def).slice(0, 2) : 'fr', X = L[L[l] ? l : 'en'], txt = '🤝 ' + X.btn; if (b.textContent !== txt) { b.textContent = txt; t.textContent = X.hint; } });
     sync();
-    if (root.MutationObserver) { const mo = new root.MutationObserver(sync); PAGES.forEach(([id]) => { const sec = doc.getElementById(id); if (sec) { mo.observe(sec, { attributes: true, attributeFilter: ['hidden', 'lang'] }); mo.observe(main, { attributes: true, attributeFilter: ['hidden'] }); const ban = sec.querySelector('.usbeta'); if (ban) mo.observe(ban, { childList: true }); } }); }
+    if (root.MutationObserver) { const mo = new root.MutationObserver(sync); items.forEach(({ sec }) => { if (sec) mo.observe(sec, { attributes: true, attributeFilter: ['lang'] }); }); }
   }
   const api = { L, TO, anonymize, current, anonPdf, rowParts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
