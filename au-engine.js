@@ -102,11 +102,12 @@
       if (e.tz) t.tz = e.tz; if (e.dir) t.dir = e.dir;
       if (e.type === 'BUY' || e.type === 'SELL' || e.type === 'SPEND') { t.amt = e.amt; t.cur = e.cur; t.feeAmt = e.feeAmt || e.feeCurAmt || 0;
         if (e.type === 'BUY' && e.feeQty > 0) { t.qty = Math.max(0, e.qty - e.feeQty); out.skipped.push({ line: e.line, why: 'fee paid in the token bought: quantity received net of the fee; the fee is not added to the cost base (to verify)', kept: true }); } }
+      else if (e.amt > 0) { t.amt = e.amt; t.cur = e.cur; }
       else if (e.type !== 'TRANSFER') noVal.push(e.line);
       if (t.qty > 0) push(out, t);
     }
-    noVal.forEach(l => out.skipped.push({ line: l, why: 'no AUD value in the Binance file (token swap or reward): value missing, to verify', kept: true }));
-    if (!BL.tz) out.skipped.push({ line: 'file', why: 'time zone not stated in the Binance file: times read in the zone chosen for the file', kept: true });
+    noVal.forEach(l => out.skipped.push({ line: l, why: 'no AUD value in the ' + (BL.short || 'Binance') + ' file (token swap or reward): value missing, to verify', kept: true }));
+    if (!BL.tz) out.skipped.push({ line: 'file', why: 'time zone not stated in the ' + (BL.short || 'Binance') + ' file: times read in the zone chosen for the file', kept: true });
     out.txs.sort((a, b) => a.date - b.date || String(a.line).localeCompare(String(b.line), undefined, { numeric: true }));
     return out;
   }

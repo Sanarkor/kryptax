@@ -669,3 +669,6 @@ header .kxpc{display:none;margin:6px 2px 0;font-size:.74em;line-height:1.4;color
 @media print{header .kxpc{display:none!important}}
 /* v2.96 : « Limites connues » discrètes dans « Pourquoi Kryptax ? » */
 #why .whylim{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.8em;line-height:1.45;color:var(--muted)}
+/* v3.03 : plateformes reconnues, sous le bouton d'import */
+.plats{margin:8px 0;font-size:.85em}.plats summary{display:inline-block;padding:4px 12px;border:1px solid var(--acc);border-radius:999px;color:var(--acc);cursor:pointer}.plats summary::after{content:" ▾"}.plats[open] summary::after{content:" ▴"}
+.plats p{margin:.6em 0 .3em}.plats ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0}.plats li{margin:0;padding:3px 10px;border:1px solid rgba(127,142,163,.45);border-radius:999px}.plats li.ok{border-color:#22c55e;font-weight:600}

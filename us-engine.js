@@ -110,15 +110,16 @@
         if (e.cur === 'USD') { t.usd = e.amt; t.fee = e.feeAmt || e.feeCurAmt || 0; }
         else out.skipped.push({ line: e.line, why: 'amount of ' + (+e.amt).toFixed(2) + ' ' + e.cur + ' not converted to USD in this mode: USD value missing, to verify', kept: true });
         if (e.type === 'BUY' && e.feeQty > 0) { t.qty = Math.max(0, e.qty - e.feeQty); out.skipped.push({ line: e.line, why: 'fee paid in the token bought: quantity received net of the fee, fee not added to the basis - to verify', kept: true }); } }
-      else if (e.type !== 'TRANSFER') out.skipped.push({ line: e.line, why: 'no USD value in the Binance file (exchange between tokens or reward): value missing, to verify', kept: true });
+      else if (e.amt > 0 && e.cur === 'USD') t.usd = e.amt;
+      else if (e.type !== 'TRANSFER') out.skipped.push({ line: e.line, why: 'no USD value in the ' + (B.short || 'Binance') + ' file (exchange between tokens or reward): value missing, to verify', kept: true });
       if (t.qty > 0) out.txs.push(t);
     }
-    if (!B.tz) out.skipped.push({ line: 'file', why: 'time zone not given in the Binance file: times read in the zone chosen in Options', kept: true });
+    if (!B.tz) out.skipped.push({ line: 'file', why: 'time zone not given in the ' + (B.short || 'Binance') + ' file: times read in the zone chosen in Options', kept: true });
     out.txs.sort((a, b) => a.date - b.date || String(a.line).localeCompare(String(b.line), 'en', { numeric: true }));
     return out;
   }
   function parseRows(rows, name) {
-    { const B = KF.binanceLedger && KF.binanceLedger(rows, name); if (B) return fromBinance(B); }
+    { const B = KF.binanceLedger && KF.binanceLedger(rows, name, { skip: ['kraken-trades'] }); if (B) return fromBinance(B); }
     const P = platformRows(rows); if (P) { const o = parseRows(P.rows); o.skipped = P.skipped.concat(o.skipped.filter(x => !P.skipped.some(y => y.line === x.line))); o.platform = P.platform; o.fileTz = P.fileTz; return o; }
     const hi = headerIndex(rows), head = rows[hi] || [], m = mapHeader(head), out = { txs: [], skipped: [], missingCols: ['date', 'type', 'asset', 'qty'].filter(k => m[k] == null) };
     if (out.missingCols.length) return out;

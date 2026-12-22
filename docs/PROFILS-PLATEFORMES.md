@@ -26,5 +26,38 @@ La v2.63 se contente de déplacer des constantes déjà codées en dur : aucun r
 | `kraken` | `frais-explicites` | convention | Frais comptés explicitement. |
 | `coinbase` | `frais-explicites` | convention | Frais comptés explicitement. |
 | `bitpanda` | `frais-explicites` | convention | Frais comptés explicitement. |
+| `cryptocom` | `carte` | convention | Recharge de carte ou paiement en crypto : cession, valeur en monnaie du fichier. |
+| `cryptocom` | `swap-mco` | convention | Échanges MCO → CRO regroupés ; blocages (« lock », Earn, Supercharger) : mouvements internes ignorés. |
+| `cryptocom` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `bitstamp` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `kucoin` | `fuseau` | convention | Fuseau lu dans l’en-tête « Time(UTC+08:00) » ; sinon UTC+8. |
+| `kucoin` | `retrait` | convention | Montant retiré = net reçu, frais de réseau en plus. |
+| `kucoin` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `okx` | `fuseau` | convention | Fuseau lu dans la première ligne (« Time Zone:UTC+2 ») ; sinon lu en UTC et signalé. |
+| `okx` | `ordre` | convention | Les deux jambes d’un échange sont reliées par le n° d’ordre. |
+| `okx` | `derives` | convention | Produits dérivés non traités, signalés. |
+| `okx` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `bybit` | `comptes` | convention | Virements entre comptes Bybit et souscriptions Earn : ignorés. Importer le fichier de chaque compte. |
+| `bybit` | `derives` | convention | Produits dérivés non traités, signalés. |
+| `bybit` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `gate` | `points` | convention | Frais payés en POINT (points de réduction, pas une crypto) : ignorés. |
+| `gate` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `bitget` | `seconde` | convention | Les jambes d’un échange sont reliées par la même seconde ; fuseau non indiqué : lu en UTC et signalé. |
+| `bitget` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `mexc` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `bitfinex` | `dates` | convention | Dates JJ-MM-AA par défaut ; MM-JJ-AA si le fichier le prouve. |
+| `bitfinex` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `gemini` | `derives` | convention | Produits dérivés non traités, signalés. |
+| `gemini` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `swissborg` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `nexo` | `eurx` | convention | EURX et GBPX : solde en monnaie chez Nexo, traité comme de l’euro ou de la livre. |
+| `nexo` | `credit` | convention | Opérations de crédit ou de prêt : jamais devinées, signalées « non lues ». |
+| `nexo` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `bitvavo` | `frais` | convention | Montant payé frais compris, montant reçu net de frais. |
+| `bitvavo` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+| `ledger` | `envoi` | convention | Envoi : montant frais de réseau compris. |
+| `ledger` | `frais-explicites` | convention | Frais du fichier comptés explicitement. |
+
+Plateformes ajoutées en v3.03 : structure des exports d’après leur documentation et des lecteurs open source (BittyTax, rotki, GiacenzeCrypto ; aucun code repris) ; pas encore essayées sur de vrais relevés. Essais : `node testplatforms.js`.
 
 Tests : `node testprofiles.js` (un bloc par profil, fichiers fictifs).
