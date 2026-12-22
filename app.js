@@ -217,7 +217,7 @@
       d.setAttribute('lang', TX[lang] ? lang : 'en'); d.textContent = ''; const h = mk('h2', '', '🛡️ ' + T[0]), go = mk('button', 'btn', T[3]), x = mk('button', 'btn ghost', T[4]), f = mk('p', 'kxstop-f', ''); h.id = 'kxstop-t'; go.type = x.type = 'button';
       go.addEventListener('click', () => location.reload()); x.addEventListener('click', () => { d.close ? d.close() : d.removeAttribute('open'); }); f.append(go, x); d.append(h, mk('p', '', T[1]), mk('p', 'hint', T[2]), f);
       if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
-    document.addEventListener('click', e => { if (window.KxAd) return; const b = e.target && e.target.closest && e.target.closest('button'), m = b && !b.disabled && RE.exec(b.id); if (!m) return;
+    document.addEventListener('click', e => { if (window.KxAd) return; const b = e.target && e.target.closest && e.target.closest('button'), m = b && !b.disabled && RE.exec(b.id); if (!m || (window.KryptaxDemo && KryptaxDemo.active(b.id))) return;
       e.preventDefault(); e.stopImmediatePropagation(); const s = m[1] && document.getElementById(m[1] + 'mode'); window.KxStop(((s && s.getAttribute('lang')) || DEF[m[1]]).slice(0, 2)); }, true); }
   /* Mentions légales et vie privée : <dialog> natif (Échap, focus, clic hors du cadre) */
   { const d = $('#privacy'), o = $('#privopen');

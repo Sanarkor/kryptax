@@ -18,27 +18,31 @@
     s += row('2024-02-01 09:00:00', 'Deposit', cur, +(5200 * k).toFixed(2));
     for (const [d, op, a, q, v] of OPS) { const b = op === 'Buy', m = +(v * k).toFixed(2); s += row(d, op, cur, b ? -m : m) + row(d, op, a, b ? q : -q) + row(d, 'Fee', cur, -(m * .001).toFixed(2)); } return s; }
   const P = [['', null, 'fr', 'files', 'flist', 'results'], ['us', 'usmode', 'en'], ['uk', 'ukmode', 'en'], ['de', 'demode', 'de'], ['ca', 'camode', 'fr'], ['au', 'aumode', 'en']].map(x => x[3] ? x : x.concat([x[0] + 'file', x[0] + 'flist', x[0] + 'result']));
+  /* v3.08 : pas d'annonce sur l'exemple. État en mémoire, posé par le bouton seulement : un vrai fichier portant le même nom garde l'annonce. */
+  const live = {}, active = id => { const m = /^(us|uk|de|ca|au)/.exec(id || ''), f = live[m ? m[1] : '']; return !!(f && f()); };
   function mount(doc) {
     for (const [c, secId, def, fileId, listId, outId] of P) {
       const inp = doc.getElementById(fileId), lab = inp && inp.closest('label'), list = doc.getElementById(listId), out = doc.getElementById(outId), sec = secId && doc.getElementById(secId); if (!lab || !list || !out || doc.getElementById(c + 'demo')) continue;
       const lang = () => { const l = ((sec && sec.getAttribute('lang')) || def).slice(0, 2); return L[l] ? l : 'en'; };
       const box = doc.createElement('div'), b = doc.createElement('button'), t = doc.createElement('span'); box.className = 'demobox'; b.type = 'button'; b.className = 'small ghost'; b.id = c + 'demo'; t.className = 'kxhelphint'; t.setAttribute('role', 'status'); box.append(b, t); lab.insertAdjacentElement('afterend', box);
       const rows = () => [...list.querySelectorAll('li')], isD = li => ALL.some(n => li.textContent.includes(n)), demoLi = () => rows().find(isD);
-      const quit = () => { const li = demoLi(), x = li && li.querySelector('button'); if (x) x.click(); };
+      let on = false, mine = false; live[c] = () => on && !!demoLi() && rows().every(isD);
+      const quit = () => { on = false; const li = demoLi(), x = li && li.querySelector('button'); if (x) x.click(); };
       const draw = () => { const T = L[lang()], d = !!demoLi(), other = rows().some(li => !isD(li)); const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
         set(b, d ? T.quit : T.go); b.disabled = !d && other; set(t, d ? T.on : other ? T.busy : T.hint); if (d) out.dataset.demo = T.mark; else delete out.dataset.demo; };
       b.addEventListener('click', () => { if (demoLi()) { quit(); draw(); return; } if (rows().length) return;
-        const dt = new root.DataTransfer(); dt.items.add(new root.File([csv(c)], NAMES[lang()], { type: 'text/csv' })); inp.files = dt.files; inp.dispatchEvent(new root.Event('change'));
+        const dt = new root.DataTransfer(); dt.items.add(new root.File([csv(c)], NAMES[lang()], { type: 'text/csv' })); inp.files = dt.files; on = mine = true; inp.dispatchEvent(new root.Event('change')); mine = false;
         /* même bouton que l'utilisateur ; s'il manque un choix obligatoire (US, Australie), la page le demande et l'utilisateur valide lui-même */
         let n = 0; const go = () => { const v = doc.getElementById(c + 'validate'); if (demoLi() && v && !v.disabled) { v.click(); return; } if (++n < 20) root.setTimeout(go, 150); else if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' }); }; root.setTimeout(go, 150); });
-      const real = F => F && F.length && ![...F].every(f => ALL.includes(f.name));
+      const real = F => F && F.length && !mine;
       root.addEventListener('change', e => { if (e.target === inp && real(inp.files)) quit(); }, true); // vrai fichier choisi : l'exemple part d'abord
       root.addEventListener('drop', e => { if (e.dataTransfer && real(e.dataTransfer.files) && !(sec && sec.hidden)) quit(); }, true);
       if (root.MutationObserver) { new root.MutationObserver(draw).observe(list, { childList: true, subtree: true }); if (sec) new root.MutationObserver(draw).observe(sec, { attributes: true, attributeFilter: ['lang'] }); }
+      if (demoLi()) quit(); // exemple resté d'une visite précédente (France : données gardées dans le navigateur)
       draw();
     }
   }
-  const api = { csv, NAMES, L, isDemo: n => ALL.includes(n) };
+  const api = { active, csv, NAMES, L, isDemo: n => ALL.includes(n) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.KryptaxDemo = api; if (root.document) { if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', () => mount(root.document)); else mount(root.document); } }
 })(this);
