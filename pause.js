@@ -4,6 +4,7 @@
    Au clic sur un bouton PDF, l'annonce s'affiche d'abord ; le PDF est produit quand on la ferme (possible après 5 s).
    v2.88 : au clic sur le bouton de calcul, le résultat reste flouté tant que l'annonce n'est pas fermée.
    Son bouton reste inactif tant que le décompte n'est pas fini, et ne mène nulle part : l'annonce est fictive.
+   v3.06 : fichier renommé (nom neutre). Si un bloqueur masque la fenêtre, ou empêche ce fichier de se charger, app.js (KxStop) suspend le calcul et le PDF avec un message.
    Aucune régie, aucun script externe, aucun cookie, aucun traceur, aucun stockage.
    Pour une vraie annonce plus tard : remplacer label/title/text/cta (et img, image placée dans le dépôt) dans ADS et donner une url. */
 (function (root) {
@@ -28,6 +29,7 @@
   let dlg = null, last = -Infinity, timer = null, waiters = [], replay = false;
   const isOpen = () => !!(dlg && dlg.open);
   function finish() { if (timer) { root.clearInterval(timer); timer = null; } if (dlg && dlg.open) dlg.close(); const w = waiters; waiters = []; w.forEach(f => { try { f(); } catch (e) {} }); }
+  const hidden = doc => { try { const c = doc.defaultView.getComputedStyle(dlg); return c.display === 'none' || c.visibility === 'hidden' || c.opacity === '0'; } catch (e) { return false; } };
   function show(doc, lang, force, calc, read) {
     const now = Date.now(); if (isOpen() || (!force && now - last < MIN_GAP_MS)) return false; last = now;
     const A = ADS[lang] || ADS.en;
@@ -45,6 +47,7 @@
     sk.addEventListener('click', () => { if (!sk.disabled) finish(); });
     timer = root.setInterval(() => { n--; if (n > 0) { sk.textContent = A.skipIn.replace('{n}', n); return; } root.clearInterval(timer); timer = null; sk.disabled = false; sk.textContent = A.skip; dlg.dataset.ready = '1'; if (A.url) { go.href = A.url; go.removeAttribute('aria-disabled'); } else go.disabled = false; sk.focus(); }, 1000);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    if (hidden(doc)) { root.clearInterval(timer); timer = null; last = -Infinity; dlg.close ? dlg.close() : dlg.removeAttribute('open'); return null; } // masquée par un bloqueur
     return true;
   }
   /* after(cb) : exécute cb quand l'annonce est fermée (ou tout de suite s'il n'y en a pas) — ex. la fenêtre « formulaire généré » */
@@ -53,7 +56,9 @@
     doc.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button');
       if (replay || !b || !TRIGGERS[b.id] || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
       const [sec, def, blur, load] = TRIGGERS[b.id], s = sec && doc.getElementById(sec), l = ((s && s.getAttribute('lang')) || def).slice(0, 2), L = ADS[l] ? l : def;
-      if (!show(doc, L, false, !!blur, !!load)) return;
+      const shown = show(doc, L, false, !!blur, !!load);
+      if (shown === null && root.KxStop) { e.preventDefault(); e.stopImmediatePropagation(); root.KxStop(L); return; }
+      if (!shown) return;
       if (blur && load) { const r = doc.getElementById(blur), sd = doc.getElementById(blur.replace('result', 'side')); if (sd) { sd.classList.add('kxhide'); after(() => sd.classList.remove('kxhide')); } /* US : panneau « What to copy and where » masqué aussi */
         if (r) { r.dataset.kxload = ADS[L].reading; r.classList.add('kxload'); r.setAttribute('aria-busy', 'true'); after(() => { r.classList.remove('kxload'); r.removeAttribute('aria-busy'); delete r.dataset.kxload; }); } return; }
       if (blur) { const r = doc.getElementById(blur); if (r) { r.classList.add('kxblur'); r.setAttribute('aria-hidden', 'true'); after(() => { r.classList.remove('kxblur'); r.removeAttribute('aria-hidden'); }); } return; } // le calcul continue dessous
