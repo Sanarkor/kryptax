@@ -54,7 +54,7 @@
   const after = cb => { if (isOpen()) waiters.push(cb); else cb(); };
   function mount(doc) {
     doc.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button');
-      if (replay || !b || !TRIGGERS[b.id] || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+      if (replay || !b || !TRIGGERS[b.id] || b.disabled || b.getAttribute('aria-disabled') === 'true' || (root.KryptaxDemo && root.KryptaxDemo.active(b.id))) return; // v3.08 : pas d'annonce sur l'exemple fictif
       const [sec, def, blur, load] = TRIGGERS[b.id], s = sec && doc.getElementById(sec), l = ((s && s.getAttribute('lang')) || def).slice(0, 2), L = ADS[l] ? l : def;
       const shown = show(doc, L, false, !!blur, !!load);
       if (shown === null && root.KxStop) { e.preventDefault(); e.stopImmediatePropagation(); root.KxStop(L); return; }
