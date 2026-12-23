@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - U.K. module v1 (separate from the French and U.S. engines; engine.js / formats.js / us-engine.js are only READ, never changed).
    Estimate of Capital Gains Tax figures on cryptoasset exchange tokens for a U.K. individual, from a CSV, Excel or PDF file; values in another currency are converted to GBP (ECB rates, CG78310).

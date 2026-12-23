@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testplatforms.js — v3.03 : un fichier ENTIÈREMENT FICTIF par format de plateforme (structure des exports, valeurs inventées).
 // Chaque ligne lue est comparée à l'attendu (France), puis les mêmes fichiers passent dans les modes US, UK, DE, CA, AU.

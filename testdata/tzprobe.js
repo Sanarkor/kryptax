@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testdata/tzprobe.js <dossier> — sonde lancée par test.js sous plusieurs fuseaux (TZ) : les résultats doivent être identiques
 const E = require(process.argv[2] + '/engine.js');

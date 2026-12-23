@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // Jeu FICTIF : 18 cessions, 5 actifs, échanges, revenus, frais — utilisé par test.js et testexport.js
 module.exports = function () {

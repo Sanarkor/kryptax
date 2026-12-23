@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — lecture des fichiers CSV/xlsx : colonnes génériques (Date, Crypto, Quantité, Montant…) et formats de plateformes
    reconnus d'après leurs en-têtes publiés (aucun fichier réel : voir les tests fictifs). Navigateur et Node. */

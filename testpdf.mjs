@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testpdf.mjs — lit le PDF FICTIF testdata/releve_fictif.pdf avec le pdf.js embarqué (pdf.min.js + worker), sans dépendance npm. PDFJS=... pour un autre build.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);

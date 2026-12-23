@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax U.S.A. — PDF summary (estimate). Uses the jsPDF + autoTable libraries already shipped (jspdf.umd.min.js,
    jspdf.plugin.autotable.min.js); independent from export.js. No tax rule here: it only lays out the result of us-engine.js.
