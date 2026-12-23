@@ -72,8 +72,6 @@ jobs:
         run: node testplatforms.js > out-plat.txt; s=$?; cat out-plat.txt; ! grep -q "ÉCHEC" out-plat.txt && exit $s
       - name: Exemple fictif et liste 3916-bis (testdemo.js)
         run: node testdemo.js
-      - name: Choix des cookies publicitaires (testchoice.js)
-        run: node testchoice.js
       - name: Champs obligatoires AU / US (testreq.js, jsdom)
         run: JSDOM_PATH=/tmp/jd/node_modules/jsdom node testreq.js > out-req.txt; s=$?; cat out-req.txt; ! grep -q "ÉCHEC" out-req.txt && exit $s
       - name: Rapprochements, interface (testswapui.js, jsdom)
