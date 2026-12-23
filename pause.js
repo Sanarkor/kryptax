@@ -6,17 +6,17 @@
    Son bouton reste inactif tant que le décompte n'est pas fini, et ne mène nulle part : l'annonce est fictive.
    v3.06 : fichier renommé (nom neutre). Si un bloqueur masque la fenêtre, ou empêche ce fichier de se charger, app.js (KxStop) suspend le calcul et le PDF avec un message.
    État actuel (bêta) : aucune régie, aucun script externe, aucun cookie, aucun stockage. De vraies annonces, avec cookies, sont prévues par les textes (« Publicité et cookies ») :
-   avant de les activer, il faut un recueil du choix du visiteur, une CSP adaptée et une annonce isolée (iframe d'une autre origine), pour qu'aucun script tiers ne puisse lire les relevés.
-   Pour une vraie annonce plus tard : remplacer label/title/text/cta (et img, image placée dans le dépôt) dans ADS et donner une url. */
+   v3.11 : le choix du visiteur (choice.js) et l'annonce isolée (cadre d'une autre origine, qui ne peut pas lire les relevés) sont prêts mais inactifs.
+   Pour une vraie annonce : remplacer title/text/cta (et img, image placée dans le dépôt) dans ADS, donner une url et l'annonceur (by). Marche à suivre : docs/PUBLICITE.md. */
 (function (root) {
   'use strict';
   const SKIP_AFTER = 5, MIN_GAP_MS = 5 * 60 * 1000; // passer après 5 s ; au plus une annonce toutes les 5 minutes (mémoire vive seulement)
   const ADS = {
-    fr: { label: 'Pub fictive', title: 'Votre marque ici', text: 'Exemple d’emplacement publicitaire. Kryptax est en bêta : toutes les publicités affichées sont fictives, aucune marque réelle n’est présentée.', cta: 'Découvrir l’offre', url: '', img: '',
+    fr: { label: 'Pub fictive', real: 'Publicité', by: '', title: 'Votre marque ici', text: 'Exemple d’emplacement publicitaire. Kryptax est en bêta : toutes les publicités affichées sont fictives, aucune marque réelle n’est présentée.', cta: 'Découvrir l’offre', url: '', img: '',
       wait: 'Votre PDF se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitCalc: 'Votre résultat se prépare : une petite pub pour patienter, que vous pourrez passer dans un instant.', waitRead: 'Lecture de votre fichier : une petite pub pour patienter, que vous pourrez passer dans un instant.', reading: 'Lecture de votre fichier…', skipIn: 'Passer dans {n} s', skip: 'Passer l’annonce ›', fake: 'Pub fictive : ce bouton mènera au site de l’annonceur.', note: 'Pub fictive (bêta). Le contenu de vos relevés n’est jamais transmis aux annonceurs.' },
-    en: { label: 'Mock ad', title: 'Your brand here', text: 'Sample ad slot. Kryptax is in beta: every ad shown is a mock-up, no real brand is advertised.', cta: 'See the offer', url: '', img: '',
+    en: { label: 'Mock ad', real: 'Advertisement', by: '', title: 'Your brand here', text: 'Sample ad slot. Kryptax is in beta: every ad shown is a mock-up, no real brand is advertised.', cta: 'See the offer', url: '', img: '',
       wait: 'Your PDF is on its way: a short ad while you wait, which you can skip in a moment.', waitCalc: 'Your result is on its way: a short ad while you wait, which you can skip in a moment.', waitRead: 'Reading your file: a short ad while you wait, which you can skip in a moment.', reading: 'Reading your file…', skipIn: 'Skip in {n} s', skip: 'Skip ad ›', fake: 'Mock ad: this button will lead to the advertiser’s site.', note: 'Mock ad (beta). The content of your statements is never passed on to advertisers.' },
-    de: { label: 'Fiktive Werbung', title: 'Ihre Marke hier', text: 'Beispiel für einen Werbeplatz. Kryptax ist in der Beta: Alle angezeigten Anzeigen sind fiktiv, es wird keine echte Marke beworben.', cta: 'Zum Angebot', url: '', img: '',
+    de: { label: 'Fiktive Werbung', real: 'Werbung', by: '', title: 'Ihre Marke hier', text: 'Beispiel für einen Werbeplatz. Kryptax ist in der Beta: Alle angezeigten Anzeigen sind fiktiv, es wird keine echte Marke beworben.', cta: 'Zum Angebot', url: '', img: '',
       wait: 'Ihr PDF wird vorbereitet: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', waitCalc: 'Ihr Ergebnis wird vorbereitet: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', waitRead: 'Ihre Datei wird gelesen: eine kurze Anzeige zum Überbrücken, die Sie gleich überspringen können.', reading: 'Ihre Datei wird gelesen…', skipIn: 'Überspringen in {n} s', skip: 'Anzeige überspringen ›', fake: 'Fiktive Werbung: Dieser Knopf führt später zur Website des Werbenden.', note: 'Fiktive Werbung (Beta). Der Inhalt Ihrer Auszüge wird nie an Werbende weitergegeben.' }
   };
   /* Boutons qui génèrent un PDF dans chaque pays et section qui donne la langue (null = page France) */
@@ -33,7 +33,7 @@
   const hidden = doc => { try { const c = doc.defaultView.getComputedStyle(dlg); return c.display === 'none' || c.visibility === 'hidden' || c.opacity === '0'; } catch (e) { return false; } };
   function show(doc, lang, force, calc, read) {
     const now = Date.now(); if (isOpen() || (!force && now - last < MIN_GAP_MS)) return false; last = now;
-    const A = ADS[lang] || ADS.en;
+    const A = ADS[lang] || ADS.en, fr = root.KxChoice ? root.KxChoice.frame() : ''; // fr : annonce d'une régie, seulement après accord
     if (!dlg) { dlg = doc.createElement('dialog'); dlg.className = 'kxad'; dlg.id = 'kxad'; dlg.setAttribute('aria-labelledby', 'kxad-t'); doc.body.appendChild(dlg);
       dlg.addEventListener('cancel', e => { if (dlg.dataset.ready !== '1') e.preventDefault(); else finish(); }); } // Échap seulement quand on peut passer
     dlg.setAttribute('lang', lang); dlg.dataset.ready = '0';
@@ -41,8 +41,10 @@
       + '<h2 id="kxad-t" class="kxad-t"></h2><p class="kxad-p"></p><p class="kxad-cta">' + (A.url ? '<a class="btn kxad-go" target="_blank" rel="sponsored noopener noreferrer" aria-disabled="true"></a>' : '<button type="button" class="btn kxad-go" disabled></button>') + '</p>'
       + '<div class="kxad-bar"><span class="kxad-wait"></span><button type="button" class="kxad-skip" disabled></button></div><p class="kxad-note"></p></div>';
     const q = s => dlg.querySelector(s);
-    q('.kxad-lab').textContent = A.label; q('.kxad-t').textContent = A.title; q('.kxad-p').textContent = A.text; q('.kxad-note').textContent = A.note; q('.kxad-wait').textContent = read ? A.waitRead : calc ? A.waitCalc : A.wait;
+    q('.kxad-lab').textContent = fr || A.url ? A.real + (!fr && A.by ? ' · ' + A.by : '') : A.label; q('.kxad-t').textContent = A.title; q('.kxad-p').textContent = A.text; q('.kxad-note').textContent = A.note; q('.kxad-wait').textContent = read ? A.waitRead : calc ? A.waitCalc : A.wait;
     const go = q('.kxad-go'); go.textContent = A.cta; if (A.img) q('.kxad-img').src = A.img;
+    if (fr) { const i = doc.createElement('iframe'); i.className = 'kxad-frame'; i.title = A.real; i.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); i.referrerPolicy = 'no-referrer'; i.src = fr; // autre origine imposée par choice.js
+      const im = q('.kxad-img') || q('.kxad-ico'); im.replaceWith(i); q('.kxad-t').textContent = A.real; q('.kxad-t').classList.add('kxad-vh'); q('.kxad-p').remove(); q('.kxad-cta').remove(); q('.kxad-note').remove(); }
     go.addEventListener('click', e => { if (dlg.dataset.ready !== '1') { e.preventDefault(); return; } if (!A.url) q('.kxad-note').textContent = A.fake; }); // inactif pendant le décompte
     const sk = q('.kxad-skip'); let n = SKIP_AFTER; sk.textContent = A.skipIn.replace('{n}', n);
     sk.addEventListener('click', () => { if (!sk.disabled) finish(); });
