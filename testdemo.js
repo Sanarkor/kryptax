@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testdemo.js — v3.07 : exemple fictif (6 pays) et liste des comptes 3916-bis (France)
 const D = require('./demo.js'), B = require('./bis.js'), F = require('./formats.js'), E = require('./engine.js'); let ok = true, n = 0; const chk = (c, m) => { ok = ok && !!c; console.log((c ? 'OK  ' : 'ÉCHEC ') + m); };

@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — « Aidez-moi à améliorer Kryptax » (v2.82). Facultatif : la personne choisit un relevé, Kryptax l'anonymise DANS LE NAVIGATEUR
    (nom, adresse, IBAN/BIC, e-mails, téléphones, identifiants, adresses de portefeuille), affiche le résultat pour vérification, le

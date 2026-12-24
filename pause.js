@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — annonce intégrée, ignorable (v2.79 ; v2.87 : PUB FICTIVE pendant la bêta, lancée par la génération d'un PDF).
    Au clic sur un bouton PDF, l'annonce s'affiche d'abord ; le PDF est produit quand on la ferme (possible après 5 s).

@@ -127,4 +127,4 @@ Tous les tests (6 pays, profils, échanges, confidentialité, empreintes des bib
 Ouvrez une issue ou une pull request sur https://github.com/Sanarkor/kryptax. N'ajoutez **jamais de données réelles** (relevés, noms, montants) : uniquement des jeux fictifs. Lancez les tests avant de proposer une modification.
 
 ## Licence
-Code source disponible sous licence PolyForm Noncommercial 1.0.0 (voir [LICENSE](LICENSE)) : utilisation, copie et modification gratuites pour un usage non commercial ; tout usage commercial est exclu sans accord écrit de l'auteur. Droits d'auteur conservés par Damien K. Metzler (Copyright 2026). Les bibliothèques incluses gardent leur propre licence (pdf.js et SheetJS : Apache 2.0 ; jsPDF : MIT).
+Code source disponible sous licence PolyForm Noncommercial 1.0.0 (voir [LICENSE](LICENSE)) : utilisation, copie et modification gratuites pour un usage non commercial ; tout usage commercial est exclu sans accord écrit de l'auteur. Droits d'auteur conservés par D. Metzler (Copyright 2026). Les bibliothèques incluses gardent leur propre licence (pdf.js et SheetJS : Apache 2.0 ; jsPDF : MIT).

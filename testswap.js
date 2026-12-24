@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testswap.js — v2.62 : rapprochements vente/achat (échange crypto→crypto) : preuve, confirmation, refus, ambiguïtés. Données FICTIVES, attendus calculés à la main.
 const E = require('./engine.js'), fs = require('fs'); let ok = true, n = 0;

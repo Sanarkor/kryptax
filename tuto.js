@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — tutoriel par pays (v2.74) : bouton « Voir le tuto » à côté du mode d'emploi de chaque page, dans la langue de la page.
    Fenêtre par étapes (icône, titre, texte, astuce), Précédent / Suivant, flèches du clavier, Échap pour fermer. Aucun stockage, aucune requête. */

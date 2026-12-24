@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testswaprevolut.js — v2.65 : relevé Revolut, échanges crypto→crypto reconnus sans question quand la preuve est forte
 // (même seconde, même relevé, correspondance unique, journal en devises présent sans ligne « Vente de / Achat de »). Données FICTIVES.
@@ -13,7 +13,7 @@ const LEDGER = ['2 mai 2026, 09:00:00 Transfer to Revolut Digital Assets Europe 
   '22 mai 2026, 08:05:09 Transfer from Revolut Digital Assets Europe Ltd - Vente de ETH 2 500,00€ 2 500,00€',
   '22 mai 2026, 08:05:09 Transfer to Revolut Digital Assets Europe Ltd - Achat de XRP 2 450,00€ 50,00€',
   '3 juin 2026, 14:00:01 Transfer from Revolut Digital Assets Europe Ltd - Vente de BTC 500,00€ 550,00€'].join('\n');
-// Cas de Damien reproduit : 2 échanges à la même seconde (Revolut X via USDC, et Vente/Achat), 1 vraie vente € + achat € à la même seconde, 1 vente € seule.
+// Cas réel reproduit : 2 échanges à la même seconde (Revolut X via USDC, et Vente/Achat), 1 vraie vente € + achat € à la même seconde, 1 vente € seule.
 const base = () => [tx('b0', Date.UTC(2026, 4, 2, 9), 'BUY', 'BTC', 0.06, 3000), tx('b1', Date.UTC(2026, 4, 3, 9), 'BUY', 'ETH', 1.6, 4000),
   tx('s1', T0, 'SELL', 'BTC', 0.02, 1000, { rawType: 'Vente' }), tx('i1', T0, 'BUY', 'SOL', 9.5, 942, { rawType: 'Achat' }), // −5,8 %, même seconde, pas de ligne fiat
   tx('s2', T0 + 3600e3, 'SELL', 'SOL', 4, 400, { rawType: 'Vendre - Revolut X' }), tx('i2', T0 + 3600e3, 'BUY', 'USDC', 441, 396, { rawType: 'Acheter - Revolut X' }), // −1 %

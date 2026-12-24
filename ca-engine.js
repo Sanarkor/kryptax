@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax - module Canada v1 (séparé des modes France, U.S.A., U.K. et Allemagne : engine.js / formats.js / pipeline.js sont seulement LUS).
    Estimation des gains et pertes en capital sur crypto-actifs pour un PARTICULIER qui investit (compte de capital), en dollars canadiens (CAD),

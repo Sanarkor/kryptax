@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — « Essayer avec un exemple » (v3.07), 6 pays : un relevé ENTIÈREMENT FICTIF passe par le même chemin qu'un vrai fichier (import, validation, annonce, calcul).
    Il n'est jamais mélangé à de vrais relevés : bouton inactif s'il y a déjà un fichier, et exemple retiré dès qu'un vrai fichier est ajouté. */
