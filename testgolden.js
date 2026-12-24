@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testgolden.js — tests « golden » du moteur français : fige les résultats actuels sur des jeux 100 % FICTIFS.
 // Toute évolution (étapes suivantes, module U.S.A.) doit laisser ces résultats identiques.

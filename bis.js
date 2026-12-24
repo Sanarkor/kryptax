@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — aide au formulaire 3916-bis (France, v3.07) : liste des comptes à déclarer, déduite des fichiers importés.
    Sources : formulaire 3916-3916 bis 2026, rubrique 4 (n° de compte ou e-mail, dates d'ouverture et de clôture, plateforme choisie dans une liste, sinon nom, adresse et site) ;

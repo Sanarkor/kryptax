@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — v2.64 : option « Ne rien mémoriser » et bouton « Effacer mes données » (6 pays, FR / EN / DE).
    Option active : localStorage et sessionStorage sont remplacés, pour la session, par une mémoire vive (rien n'est écrit sur le disque) ;

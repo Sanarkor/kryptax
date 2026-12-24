@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testmulti.js — v3.03 : clients FICTIFS aléatoires (graine fixe) avec Binance + Kraken + Coinbase + Bitpanda : achats, ventes, échanges, transferts entre comptes.
 // Les fichiers sont lus par le même chemin que l'appli ; le résultat attendu (2086) est recalculé ici sans engine.js ni pipeline.js.

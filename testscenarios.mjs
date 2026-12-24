@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 // node testscenarios.mjs — v2.80 : scénarios de référence FICTIFS (testdata/scenarios/fr), importés par le même chemin que l'appli
 // (PDF de relevé, CSV reconnu, tableur générique avec colonnes devinées), résultats calculés à la main. Hors ligne, déterministe :

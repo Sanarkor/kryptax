@@ -1,4 +1,4 @@
-/* Required Notice: Copyright 2026 Damien K. Metzler
+/* Required Notice: Copyright 2026 D. Metzler
    Kryptax — licence PolyForm Noncommercial 1.0.0 (voir le fichier LICENSE) : usage commercial interdit. */
 /* Kryptax — bibliothèques lourdes chargées à la demande (v2.68) : lecteur Excel, lecteur PDF, générateur PDF.
    Avant : ~1 Mo de JavaScript lu à chaque visite. Mode France : chaque bibliothèque n'est chargée qu'au premier import
